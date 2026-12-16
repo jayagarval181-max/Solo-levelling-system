@@ -1,0 +1,6 @@
+{
+  "name": "Hunter System",
+  "description": "Real-life RPG leveling system with daily missions, hydration and habit tracking, penalties, shop, inventory, and 15-day activity history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

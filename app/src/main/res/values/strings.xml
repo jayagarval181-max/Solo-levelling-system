@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Hunter System</string>
+    <string name="system_tag">[SYSTEM]</string>
+    <string name="nav_home">Status</string>
+    <string name="nav_daily_mission">Daily</string>
+    <string name="nav_penalty">Penalty</string>
+    <string name="nav_rewards">Level</string>
+    <string name="nav_history">History</string>
+    <string name="action_shop">SHOP</string>
+    <string name="action_inventory">INVENTORY</string>
+    <string name="action_random_mission">RANDOM MISSION</string>
+    <string name="action_submit">SUBMIT</string>
+    <string name="action_complete">COMPLETE</string>
+    <string name="confirm_yes">YES</string>
+    <string name="confirm_no">NO</string>
+</resources>
