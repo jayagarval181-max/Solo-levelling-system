@@ -29,11 +29,10 @@ import com.example.ui.components.HoloPanel
 import com.example.ui.components.SystemHeaderBar
 import com.example.ui.theme.EmeraldSuccess
 import com.example.ui.theme.GoldCoin
-import com.example.ui.theme.HoloBorder
 import com.example.ui.theme.HoloBorderDim
+import com.example.ui.theme.LocalSystemAccent
 import com.example.ui.theme.PanelNavyElevated
 import com.example.ui.theme.PenaltyCrimson
-import com.example.ui.theme.SystemCyan
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.util.DateUtils
@@ -44,6 +43,8 @@ fun HistoryScreen(
     onBack: () -> Unit,
     onToggleSound: () -> Unit
 ) {
+    val accent = LocalSystemAccent.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -74,11 +75,11 @@ fun HistoryScreen(
                     Text(
                         text = "SYSTEM ARCHIVE RETENTION",
                         style = MaterialTheme.typography.labelLarge,
-                        color = SystemCyan
+                        color = accent
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Displays up to the last 15 days of activity logs. Records older than 15 days are pruned automatically without affecting your Level, SL Coins, or Inventory.",
+                        text = "Displays up to the last 15 days of activity logs. Records older than 15 days are pruned automatically without affecting your Level, Rank, SL Coins, or Inventory.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -89,7 +90,7 @@ fun HistoryScreen(
                 Text(
                     text = "DAILY LOGS (${state.activityHistory15Days.size} DAYS)",
                     style = MaterialTheme.typography.labelLarge,
-                    color = SystemCyan
+                    color = accent
                 )
             }
 
@@ -118,7 +119,8 @@ fun HistoryScreen(
 
 @Composable
 private fun DailyHistoryCard(log: DailyLogEntity) {
-    val border = if (log.isSubmitted) HoloBorder else HoloBorderDim
+    val accent = LocalSystemAccent.current
+    val border = if (log.isSubmitted) accent.copy(alpha = 0.55f) else HoloBorderDim
     HoloPanel(
         modifier = Modifier.fillMaxWidth(),
         borderColor = border,
@@ -140,7 +142,7 @@ private fun DailyHistoryCard(log: DailyLogEntity) {
                 log.isSubmitted -> "SUBMITTED"
                 else -> "IN PROGRESS"
             }
-            val statusColor = if (log.isSubmitted) EmeraldSuccess else SystemCyan
+            val statusColor = if (log.isSubmitted) EmeraldSuccess else accent
             Text(
                 text = statusLabel,
                 style = MaterialTheme.typography.labelSmall,
@@ -176,7 +178,7 @@ private fun DailyHistoryCard(log: DailyLogEntity) {
             Text(
                 text = "EXP Earned: +${log.dailyExpEarned}",
                 style = MaterialTheme.typography.labelSmall,
-                color = SystemCyan
+                color = accent
             )
             Text(
                 text = "SL Coins: +${log.dailyCoinsEarned}",

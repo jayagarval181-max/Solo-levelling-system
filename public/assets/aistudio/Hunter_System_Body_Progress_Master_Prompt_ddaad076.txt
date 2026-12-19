@@ -1,0 +1,332 @@
+HUNTER SYSTEM — BODY PROGRESS MODULE
+MASTER DEVELOPMENT PROMPT
+
+PROJECT CONTEXT
+You are modifying an existing Google AI Studio application called Hunter System / Solo Leveling Life System. This is an enhancement to the EXISTING project, not a request to create a new application or a separate replacement project.
+
+Your task is to add one new, fully independent fifth main feature called “Body Progress” to the existing Home Screen while preserving every existing feature, screen, calculation, saved record, user setting, inventory item, shop item, rank, reward, and application behavior.
+
+IMPORTANT PRESERVATION RULES
+1. Do not delete, rename, replace, simplify, or redesign existing modules unless strictly necessary for the new feature to integrate.
+2. Do not reset, overwrite, migrate destructively, or corrupt existing user data.
+3. Do not merge this feature into Activity / History. Body Progress must be its own fifth main module with its own page, navigation entry, UI, records, and calculations.
+4. Keep existing modules working exactly as they did before:
+   - Daily Mission
+   - Penalty System
+   - Reward & Level System
+   - Activity / History
+5. The new fifth Home Screen option must be:
+   - Body Progress
+6. Keep the existing visual identity: premium dark Solo Leveling / Hunter System-inspired interface, clean modern panels, readable typography, subtle glow effects, smooth transitions, and suitable system sound effects. Do not sacrifice usability for decoration.
+7. If the application already has a database or persistence layer, extend it safely. Reuse existing user/session identity and storage conventions where appropriate. Do not create duplicate user profiles or disconnected data stores.
+8. Before changing code or data structures, inspect the existing project architecture and current data model. Make the smallest safe changes needed.
+
+HOME SCREEN INTEGRATION
+Add a fifth independent option/card/button to the Home Screen alongside the four existing options:
+1. Daily Mission
+2. Penalty
+3. Reward & Level
+4. Activity / History
+5. Body Progress
+
+The Body Progress card should have a suitable icon or neutral body-outline illustration, a short description, and a clear navigation action. Clicking it opens the separate Body Progress main page. Ensure responsive behavior on mobile and desktop.
+
+BODY PROGRESS — MAIN PAGE
+Create a dedicated Body Progress dashboard with the following sections:
+A. Interactive body map
+B. Selected body-part progress panel
+C. Overall Hunter Progress bar
+D. Body Progress 30-day history
+E. Achievement milestones and claimable rewards
+
+The layout should be clear and easy to navigate. On small screens, stack panels vertically and keep the body map comfortably usable.
+
+A. INTERACTIVE BODY MAP
+Create a stylized, neutral human-body character/silhouette diagram. It is a game interface for tracking assigned workout activity, not a medical body scan and not a representation of real muscle size or physical appearance.
+
+Requirements:
+- Provide front and back views, using a front/back toggle or another clear method.
+- Make the relevant body regions individually clickable or tappable.
+- Include these body regions:
+  1. Biceps
+  2. Forearms
+  3. Chest
+  4. Core / Abs
+  5. Shoulders
+  6. Back
+  7. Legs
+  8. Calves
+- Clearly highlight the currently selected region.
+- Each region must have a reliable hit area on touchscreens.
+- Do not make the diagram overly realistic, graphic, sexualized, or appearance-focused. Use a simple game-style silhouette.
+- Selecting a body part opens or updates its dedicated progress dashboard without navigating away from the Body Progress module.
+- Include a visible selected-part name and its current score.
+
+B. BODY-PART PROGRESS DASHBOARD
+Each body part has its own game progress score from 0 to 100.
+
+For the selected body part, display:
+- Body-part name
+- Current score, for example: 29 / 100
+- Previous score
+- Current score
+- Score change since the previous relevant update
+- Positive change in green, negative change in red, and no change in neutral grey
+- Relevant completed workouts
+- Relevant missed assigned workouts, if any
+- EXP earned from relevant completed activities
+- Recent activity records
+- A simple score history graph
+- A clear date range or period label
+
+Rules:
+1. Scores are game-based activity indicators only. They must never be described as actual muscle growth, muscle size, body measurements, physical attractiveness, medical condition, or health diagnosis.
+2. Do not estimate or infer body composition, muscle mass, or physical changes.
+3. Keep each body-part score between 0 and 100.
+4. Use a transparent, consistent scoring formula. Avoid arbitrary jumps or unexplained changes.
+5. Do not award duplicate points for the same completed workout record.
+6. Do not deduct points repeatedly for one missed workout.
+7. Respect recovery/rest days and any applicable protection items or settings in the existing system.
+8. A missed workout should affect a score only if that workout was actually assigned and due, and the existing system has recorded it as missed.
+9. Do not create excessive or compulsory exercise requirements. The system should track the user's configured missions, not pressure them to add more exercise.
+10. If there is not enough history to calculate a meaningful change, show “No previous data” rather than inventing a value.
+
+C. WORKOUT-TO-BODY-PART MAPPING
+Connect Body Progress to the existing Daily Mission workout records. Use the actual exercise names and completion states already stored by the app. Create a clear, editable mapping between exercise types and the body parts they contribute to.
+
+Suggested mapping:
+- Push-ups and configured chest variations → Chest
+- Configured biceps exercises → Biceps
+- Configured forearm exercises → Forearms
+- Plank, crunches, sit-ups, and leg raises → Core / Abs
+- Squats, lunges, and configured leg exercises → Legs
+- Calf raises and configured calf exercises → Calves
+- Configured back exercises → Back
+- Configured shoulder exercises → Shoulders
+
+Important mapping behavior:
+- One exercise may contribute to more than one relevant body part only when the mapping explicitly says so.
+- Do not count the same exercise twice for the same body part.
+- Use the existing mission completion record as the source of truth.
+- If an exercise is renamed or added in Daily Mission, make it possible to update its mapping without rewriting the whole Body Progress module.
+- If a mission is optional, do not treat it as missed when it was not selected or assigned.
+- If a rest/recovery day is configured, do not apply missed-workout deductions to the protected rest period.
+- If a protection item is active, follow the existing protection rules and show an understandable record of its effect where appropriate.
+
+D. BODY PROGRESS — SEPARATE 30-DAY HISTORY
+Create a dedicated 30-day history inside Body Progress. This history must be independent from the existing Activity / History module.
+
+Display:
+- Daily body-part scores or score snapshots
+- Score changes
+- Completed relevant workouts
+- Missed assigned workouts, where applicable
+- EXP gained from relevant workouts
+- Date and day labels
+- A readable graph or chart showing progress over the selected 30-day period
+
+History rules:
+1. Keep the most recent 30 days available in the normal rolling history view.
+2. Do not alter or shorten the existing Activity / History records.
+3. Do not use the Activity / History screen as a substitute for this new history.
+4. Preserve historical records accurately. Do not regenerate old values from today's settings if the original records are available.
+5. Clearly show when a day has no data. Do not fill missing days with fabricated activity.
+6. Make the graph readable on mobile.
+7. If the user has less than 30 days of records, show the available period and indicate that the system is still collecting history.
+
+E. OVERALL HUNTER PROGRESS — SEPARATE 1–1000+ SCALE
+Inside Body Progress, add a separate Overall Hunter Progress meter. This is not the same as the individual body-part scores.
+
+The overall meter combines configured activity categories such as:
+- Completed body/workout missions
+- Habits
+- Hydration goals
+- Running or walking activities, when enabled and recorded
+- Other daily activities explicitly configured in the existing system
+
+Display:
+- Current total progress, for example 780 / 1000
+- A clear progress bar
+- Progress gained during the current tracking period
+- A breakdown showing which configured activity categories contributed
+- Recent progress events
+
+Rules:
+1. Keep this overall meter completely separate from the 0–100 score for each body part.
+2. Use only activities that are actually configured and recorded by the app.
+3. Do not award points twice for the same event.
+4. Do not invent device data. If step count, distance, or other device information is unavailable, show that it is unavailable and allow only the existing supported manual/logged activity flow.
+5. Hydration and habit tracking should reflect the user's configured goals and completion records, not encourage excessive intake or unhealthy behavior.
+6. Running and walking are optional tracked activities. Never make them compulsory.
+7. Use transparent, consistent point rules and prevent duplicate awards.
+8. Do not turn the meter into a body-size, weight, calorie restriction, or appearance score.
+
+MILESTONES AND ACHIEVEMENTS
+The first Overall Hunter Progress milestone is 1000 points.
+
+After reaching 1000, create subsequent milestones in increments of 500:
+- 1000
+- 1500
+- 2000
+- 2500
+- 3000
+- Continue the same pattern.
+
+When a milestone is reached:
+1. Generate a permanent achievement record.
+2. Show a clear in-app notification.
+3. Play an appropriate optional system sound, respecting the app's sound settings.
+4. Show a brief polished achievement animation.
+5. Display a “Claim” button for any reward attached to that milestone.
+6. After claiming, update the user's reward/inventory/coin records using the existing reward system where appropriate.
+7. Prevent the same milestone reward from being claimed more than once.
+8. Save the achievement permanently so it remains visible even when the rolling 30-day history advances.
+9. Show milestone date, milestone value, and claim status in an achievement list.
+10. If a user reaches multiple milestones through a valid accumulated update, record each newly crossed milestone once.
+
+Do not reset the permanent milestone achievement list when the 30-day history rolls forward. The 30-day chart and permanent achievement records are different data sets.
+
+OPTIONAL RUNNING / WALKING INTEGRATION
+If the existing project already contains a running feature, connect its valid saved records to Overall Hunter Progress.
+
+If no running feature exists and it is appropriate to add a lightweight optional tracker within the existing project, it may include:
+- Start / Pause / Finish controls
+- Elapsed time
+- Distance or steps only when supported by available device capabilities or explicitly entered/logged by the user
+- A saved activity history
+- Optional step-mission packages if the existing Shop architecture supports them
+
+Possible optional game mission packages:
+- 500 steps
+- 1000 steps
+- 2000 steps
+- 3000 steps
+
+These are optional game goals, not health prescriptions or compulsory challenges. Do not imply that the app can automatically access device sensors unless the platform actually supports and permission has been granted. Do not fabricate steps, distance, or GPS data.
+
+SHOP, INVENTORY, AND EXISTING ITEM INTEGRATION
+- Preserve the current Shop and Inventory systems.
+- Do not remove or rename existing items.
+- If Body Progress milestone rewards are added, integrate them safely with the existing reward/inventory data model.
+- Any optional protection item should follow the existing system's rules.
+- Never silently consume, sell, or overwrite an item.
+- Clearly show when an item has affected a score calculation or protected a mission.
+- Do not create duplicate copies of rewards when the user refreshes, reopens the page, or claims a milestone.
+
+USER INTERFACE AND VISUAL DESIGN
+Use a premium dark Hunter System / Solo Leveling-inspired visual style:
+- Dark background
+- Clear cards and panels
+- Subtle blue, violet, or cyan accent lighting
+- Strong contrast and readable text
+- Clean score displays
+- Smooth but restrained transitions
+- Clear selected states
+- Appropriate small icons
+- Consistent spacing and alignment
+- Responsive mobile-first layout
+
+Visual rules:
+1. Prioritize readability and navigation.
+2. Avoid excessive glow, flashing, or distracting animation.
+3. Use green for positive score changes, red for negative changes, and neutral grey for unchanged values.
+4. Do not rely on color alone; include + / − signs and text labels.
+5. Provide accessible labels for clickable body regions.
+6. Add loading, empty, and error states.
+7. Make all controls work on touchscreens and with keyboard navigation where supported.
+8. Keep the body diagram neutral and game-like, not a tool for judging physical appearance.
+
+DATA MODEL AND PERSISTENCE
+Design a safe data structure for:
+- Body-part current scores
+- Body-part previous scores
+- Score-change events
+- Workout-to-body-part mappings
+- Completed and missed relevant mission references
+- EXP records
+- Daily body-progress snapshots
+- Rolling 30-day history
+- Overall Hunter Progress total and event ledger
+- Milestone achievement records
+- Milestone reward claim status
+- Optional running/walking records, if supported
+
+Persistence requirements:
+1. Save changes using the project's existing persistence approach.
+2. Use stable unique IDs for activity and achievement records.
+3. Make updates idempotent: refreshing, reopening, or retrying an operation must not duplicate points, deductions, EXP, or rewards.
+4. Store enough event information to explain why a score changed.
+5. Keep permanent achievements separate from rolling history.
+6. Handle missing, old, or partially populated data safely.
+7. Do not wipe user data during schema updates.
+8. If a migration is required, make it backward-compatible and preserve a recoverable copy of existing data where the architecture allows.
+9. Do not store sensitive body measurements or medical data; this module does not need them.
+
+CALCULATION AND CONSISTENCY REQUIREMENTS
+Before implementation, define and document:
+- How a completed assigned exercise contributes to a body-part score
+- How a genuinely missed assigned exercise affects a score, if enabled
+- How EXP is calculated
+- How Overall Hunter Progress points are calculated
+- How duplicate events are detected
+- How recovery days and protection items are handled
+- How milestone crossing and claiming are made one-time only
+
+Use one source of truth for each event. Do not independently recalculate the same mission in multiple places in a way that can produce conflicting results.
+
+If a score reaches its maximum or minimum, clamp it to the valid range. Do not allow negative body-part scores or scores above 100. The Overall Hunter Progress meter may continue beyond 1000 and should not be capped at 1000.
+
+ERROR HANDLING
+- If mission data is unavailable, show a clear message and do not fabricate progress.
+- If saving fails, show an understandable error and avoid showing an unpersisted change as permanently saved.
+- If the graph has insufficient data, show an empty state.
+- If a body region cannot be selected due to a UI issue, provide an accessible list of body-part buttons as an alternative.
+- Do not crash or block the existing app if Body Progress encounters an error.
+
+TESTING CHECKLIST
+After implementation, test the complete application and verify all of the following:
+
+1. All four existing modules still open and work.
+2. The fifth Body Progress option appears on the Home Screen.
+3. Body Progress opens as its own independent page.
+4. Front and back body views work.
+5. Every listed body region can be selected on desktop and mobile.
+6. Selecting a body part displays the correct dashboard.
+7. The score is always within 0–100.
+8. Correct completed Daily Mission exercises update only their mapped body parts.
+9. Missed-workout deductions occur only for assigned, due, unprotected missions and only once.
+10. Optional, unselected missions are not treated as missed.
+11. Recovery days and protection items are respected.
+12. Reopening or refreshing the app does not duplicate score changes or EXP.
+13. The 30-day Body Progress history is separate from Activity / History.
+14. Missing history is displayed honestly.
+15. Overall Hunter Progress is separate from body-part scores.
+16. Configured habits, hydration, workouts, and supported running/walking records contribute according to the documented rules.
+17. The Overall Hunter Progress meter continues beyond 1000.
+18. Milestones trigger once at 1000 and every 500 points afterward.
+19. Achievement records persist beyond the rolling 30-day history.
+20. Claiming a milestone reward cannot happen twice.
+21. Shop, Inventory, Rank, Reward & Level, and Penalty systems remain intact.
+22. Existing saved user data remains intact.
+23. Mobile layout is usable and responsive.
+24. Empty, loading, and error states are handled.
+25. No false device sensor data or body measurements are displayed.
+
+FINAL IMPLEMENTATION INSTRUCTIONS
+- First inspect the existing project and identify the current Home Screen, navigation, mission data, persistence layer, reward system, and Activity / History implementation.
+- Then implement Body Progress as a fifth independent feature using the existing architecture and design language.
+- Make the smallest safe changes possible.
+- Do not replace the entire app with a new template.
+- Do not remove existing functionality to make room for this feature.
+- Do not use mock data as if it were real user data. Demo placeholders must be clearly labeled and must not overwrite saved records.
+- After implementation, run through the testing checklist and fix any regressions.
+- At the end, provide a concise implementation summary listing:
+  1. What was added
+  2. Which existing files/components were changed
+  3. How the score calculations work
+  4. How data is saved
+  5. Which tests were completed
+  6. Any platform limitations or unfinished items
+
+MOST IMPORTANT RULE
+Body Progress is a fifth independent Hunter System feature. It is a game-based record of configured activities and progress. It is NOT a medical health dashboard, NOT a replacement for Activity / History, and NOT a measurement or rating of the user's real body. Preserve the existing project and all existing data while adding it.

@@ -1,0 +1,616 @@
+HUNTER SYSTEM V2.0 – AWAKENING UPDATE
+
+COMPLETE MASTER DEVELOPMENT PROMPT
+
+PROJECT INSTRUCTION
+
+Upgrade the existing HUNTER SYSTEM V1.0 into V2.0.
+
+This is an upgrade to an existing application, NOT a request to create a
+completely new application.
+
+IMPORTANT: - Preserve all existing V1.0 features. - Preserve existing
+player progression, SL Coins, EXP, inventory and history. - Do not reset
+existing player data. - Add all new V2.0 features described below. -
+Improve the entire UI and user experience. - Make every feature fully
+functional. - Do not leave dummy buttons or non-working features.
+
+The final application should feel like a premium futuristic RPG hunter
+system.
+
+------------------------------------------------------------------------
+
+PART 1: COMPLETE UI REDESIGN
+
+1.1 New Premium Design Language
+
+Completely upgrade the visual appearance of the application.
+
+The existing blue holographic design should evolve into a more premium,
+darker and modern interface.
+
+Use this visual direction: - Deep Midnight Black. - Dark Obsidian. -
+Graphite Grey. - Dark Navy. - Electric Blue. - Cyan Glow. - Royal
+Purple. - Metallic Gold. - Subtle Silver.
+
+Use gold for premium rewards and legendary items, purple for rare items,
+cyan for system information and restrained red for warnings.
+
+1.2 Visual Improvements
+
+Implement: - Premium glassmorphism cards. - Subtle glowing borders. -
+Beautiful gradients. - Modern typography. - Smooth page transitions. -
+Animated system notifications. - Premium loading animations. -
+Holographic progress bars. - Animated EXP collection. - Professional
+iconography. - Beautiful item rarity effects. - Smooth button
+interactions. - Responsive mobile layout.
+
+Avoid excessive glowing effects. The interface should look expensive,
+clean and professional.
+
+1.3 System Animation
+
+Add original animations for: - Login. - Player awakening. - Level Up. -
+Rank Up. - Loot Box Opening. - Reward Collection. - Item Acquisition. -
+Shop Purchase. - Penalty Generation.
+
+Create original futuristic sound effects for button clicks,
+notifications, level-ups and rewards.
+
+Add a global sound ON/OFF button.
+
+------------------------------------------------------------------------
+
+PART 2: LOGIN AND PLAYER REGISTRATION
+
+When the user opens the application for the first time, display a
+full-screen registration interface.
+
+Do not directly open the home screen before registration.
+
+Registration Fields
+
+1.  First Name.
+2.  Surname.
+3.  Date of Birth.
+
+Add a LOGIN / AWAKEN button.
+
+When the user submits the registration: 1. Validate the information. 2.
+Create the player’s profile. 3. Save the profile securely. 4. Initialize
+the player account. 5. Display a special awakening animation. 6. Open
+the Hunter System Home Screen.
+
+Display the player’s first and last name in the profile.
+
+Login Persistence
+
+-   Keep the user logged in after successful registration.
+-   On subsequent visits, open the saved player profile.
+-   Provide a logout option in Settings.
+-   Prevent accidental duplicate player registration.
+-   Support secure account recovery if authentication is implemented.
+
+Protect personal information. Do not display the full date of birth
+publicly. Do not expose personal data in public leaderboards.
+
+If real authentication is unavailable, clearly implement this as a local
+player profile rather than pretending it is a secure online account.
+
+------------------------------------------------------------------------
+
+PART 3: DAILY LOGIN REWARD SYSTEM
+
+Create a new Daily Login Reward feature.
+
+The player should receive a seven-day weekly reward calendar.
+
+Weekly Reward Schedule
+
+Day 1: 20 SL Coins Day 2: 30 SL Coins Day 3: 40 SL Coins Day 4: 50 SL
+Coins Day 5: 70 SL Coins Day 6: Silver Loot Box Day 7: Gold Loot Box
+
+UI Design
+
+Display seven separate reward cards.
+
+Each card should contain: - Day number. - Reward image. - Reward name. -
+Claim status. - Claim button.
+
+Use attractive silver and gold chest designs for Day 6 and Day 7.
+
+Claim Logic
+
+-   Only one daily reward can be claimed per calendar day.
+-   Prevent duplicate claims.
+-   Save the reward claim date.
+-   Display claimed rewards as COLLECTED.
+-   Display today’s available reward as CLAIM.
+-   Display future rewards as LOCKED.
+-   Use the user’s local timezone for daily calculations.
+-   Do not grant missed rewards retroactively.
+-   Show a notification after successful collection.
+
+Every seven-day cycle should follow the configured reward schedule.
+
+------------------------------------------------------------------------
+
+PART 4: NEW LOOT AND ITEM SYSTEM
+
+Expand the existing Inventory and Reward System.
+
+Add the following new items:
+
+1.  Crystal Tool.
+2.  Mana Crystal.
+3.  Instant Teleport Stone.
+4.  Fire Bow.
+5.  Shield.
+6.  Silver Key.
+7.  Gold Key.
+8.  Diamond Key.
+9.  Crystal Key.
+10. Supreme Armor.
+11. Silver Loot Box.
+12. Gold Loot Box.
+
+Item Properties
+
+Every item must have: - Item Name. - Item Image or Icon. - Item
+Description. - Rarity. - Item Category. - Quantity. - Selling Price. -
+Usage Status. - Equip Status, where applicable.
+
+Item Acquisition
+
+Items can be acquired through: - Level-Up Rewards. - Silver Loot
+Boxes. - Gold Loot Boxes. - Special Rewards. - Other configured
+achievements.
+
+Rewards should be randomly generated according to configurable rarity
+probabilities.
+
+Display the probability of receiving each rarity inside the Loot Box
+information screen.
+
+Do not falsely display rewards as guaranteed.
+
+Loot Box Opening System
+
+When the player clicks OPEN: 1. Show an opening animation. 2. Play an
+original chest-opening sound. 3. Generate a reward. 4. Display the
+reward reveal. 5. Show its rarity. 6. Add it to Inventory. 7. Update the
+inventory count.
+
+Silver and Gold Loot Boxes should have different reward pools and rarity
+probabilities.
+
+Loot boxes earned through gameplay must not require real-money
+purchases.
+
+Selling Items
+
+All eligible inventory items should be sellable.
+
+The player should be able to: 1. Open the Shop. 2. Enter the SELL
+section. 3. View Inventory. 4. Select an item. 5. See its selling price.
+6. Confirm the transaction. 7. Receive SL Coins.
+
+Use configurable selling prices.
+
+Do not allow selling equipped or locked items.
+
+------------------------------------------------------------------------
+
+PART 5: UPDATED SHOP SYSTEM
+
+Upgrade the existing Shop interface.
+
+Create these categories: 1. Rest Shop. 2. Extra Exercise. 3. Food Shop.
+4. Mobile Time. 5. Workout Reduction. 6. Workout Protection. 7. Special
+Items.
+
+Use a horizontally scrollable category navigation.
+
+5.1 Rest Shop
+
+Preserve all existing options: - 5-Minute Rest. - 10-Minute Rest. -
+15-Minute Rest.
+
+After purchase, start the corresponding rest timer.
+
+5.2 Mobile Time Shop
+
+Add a completely new category.
+
+Products: - Mobile Time – 15 Minutes. - Mobile Time – 30 Minutes. -
+Mobile Time – 60 Minutes.
+
+After purchasing: - Add the purchased time to the player’s Mobile Time
+balance. - Display the available time. - Provide a START button. - Start
+a countdown timer. - Show remaining time. - Mark the purchased time as
+used when the timer finishes.
+
+Important: This feature manages an in-app allowance and timer. Do not
+claim to physically lock or control other mobile applications without
+appropriate operating-system integration and permissions.
+
+5.3 Updated Food Shop
+
+Preserve existing food rewards.
+
+Add: - One-Time Junk Food Reward. - One-Time Sweet Reward. - One-Time
+Tea Reward. - Additional configurable food rewards.
+
+These should be optional enjoyment rewards, not restrictions on normal
+meals or nutrition.
+
+5.4 Extra Exercise Shop
+
+Expand the exercise collection.
+
+Create the following categories:
+
+CHEST: - Standard Push-ups. - Wide Push-ups. - Incline Push-ups. - Other
+safe push-up variations.
+
+BACK: - Superman Exercise. - Bird Dog. - Other suitable back exercises.
+
+LEGS: - Squats. - Lunges. - Calf Raises. - Glute Bridges.
+
+BICEPS: - Suitable resistance-based exercises.
+
+FOREARMS: - Wrist Curls. - Farmer Holds. - Other suitable forearm
+exercises.
+
+CORE: - Crunches. - Sit-ups. - Leg Raises. - Other suitable core
+exercises.
+
+All exercises must have: - Exercise Name. - Description. -
+Instructions. - Suggested repetitions or duration. - EXP Reward. - SL
+Coin Price.
+
+Prices should be moderately higher than the existing basic exercise
+prices.
+
+Do not make the prices unnecessarily expensive.
+
+Allow users to add purchased exercises to their available exercise list.
+
+5.5 Workout Reduction Pass
+
+Create a new purchasable item named:
+
+WORKOUT REDUCTION PASS.
+
+Functionality: - Purchase the pass using SL Coins. - Display it in
+Inventory. - Allow the user to activate it. - Reduce the applicable
+daily workout requirement by a predefined configurable amount. - Display
+the revised workout requirement. - Apply the reduction only for its
+configured duration. - Prevent duplicate or unintended activation.
+
+This item should have a moderately premium price.
+
+Do not reduce the workout below a reasonable minimum.
+
+5.6 Workout Protection
+
+Create a new item:
+
+WORKOUT PROTECTION.
+
+Functionality: - Purchase protection using SL Coins. - Store it in
+Inventory. - Activate it for an eligible day. - If the user cannot
+complete the workout that day, protect them from the corresponding
+workout penalty. - Show the active protection status. - Consume the
+protection when applicable. - Prevent duplicate consumption.
+
+Protection should not generate additional exercise requirements.
+
+5.7 Special Shop
+
+Preserve the previous special shop items: - One Day No Penalty. - Short
+Penalty. - Recovery Day.
+
+Keep their functionality and prices configurable.
+
+------------------------------------------------------------------------
+
+PART 6: PENALTY SYSTEM V2.0
+
+Upgrade the existing Penalty System.
+
+The system should evaluate incomplete requirements and generate
+appropriate penalties.
+
+New possible penalty costs: 1. SL Coins. 2. Eligible Inventory Items. 3.
+Safe Completion Tasks.
+
+Examples:
+
+WORKOUT INCOMPLETE: - Request a configurable amount of SL Coins. -
+Request an eligible inventory item. - Offer an appropriate alternative
+task.
+
+HYDRATION GOAL INCOMPLETE: - Display the hydration progress. - Offer a
+reminder or appropriate hydration-related task.
+
+HABIT INCOMPLETE: - Display a suitable habit-related task.
+
+Penalty Interface
+
+Display: - Penalty Name. - Penalty Description. - Penalty Type. -
+Cost. - Required Item, if applicable. - Completion Status. - Complete
+Button.
+
+Before deducting Coins or Items, display a YES / NO confirmation.
+
+If the player does not submit their daily report, retain the existing
+24-hour evaluation logic.
+
+Prevent duplicate penalties for the same daily record.
+
+Never generate unsafe penalties, excessive workouts, forced drinking,
+food restrictions or sleep deprivation.
+
+Recovery Days and valid protection items must be respected.
+
+------------------------------------------------------------------------
+
+PART 7: HUNTER RANK SYSTEM
+
+This is one of the biggest features of V2.0.
+
+Create a completely new Rank System.
+
+7.1 Rank Screen Access
+
+On the Home Screen, make the Player Status / Level section clickable.
+
+When clicked, open a separate screen:
+
+HUNTER RANK STATUS.
+
+7.2 Rank Progression
+
+Implement the following exact rank order:
+
+E → D → C → B → A → S → K → R → W → V
+
+These are ten distinct Hunter Ranks.
+
+Do not rearrange the order.
+
+7.3 Rank Screen UI
+
+Display: - Player Name. - Current Rank. - Current Level. - Current
+EXP. - Total EXP Earned. - SL Coins. - Rank Progress Bar. - Next Rank. -
+EXP Required for Next Rank. - Rank Unlock Status.
+
+7.4 Future Rank Preview
+
+Display all ten ranks.
+
+The player should be able to see: - Current Rank. - Previously Achieved
+Ranks. - Upcoming Ranks. - Locked Ranks. - Next Rank Requirements. -
+Rewards associated with future ranks.
+
+Use different premium colours and visual treatments for higher ranks.
+
+7.5 Rank Advancement Logic
+
+Create a configurable rank progression engine.
+
+Rank thresholds must be editable through system configuration.
+
+Keep rank progression separate from ordinary level progression.
+
+The rank calculation should support: - Player Level. - Total EXP. -
+Achievements.
+
+Make the exact threshold values configurable rather than inventing
+arbitrary fixed requirements.
+
+Show the player exactly what is needed to achieve the next rank.
+
+7.6 Rank-Up Rewards
+
+When the player reaches a new rank: 1. Trigger a special Rank-Up
+animation. 2. Play an original rank-up sound. 3. Display the new rank.
+4. Generate the configured rank reward. 5. Add the reward to Inventory.
+6. Save the rank-up record.
+
+------------------------------------------------------------------------
+
+PART 8: ORIGINAL V1.0 FEATURES MUST REMAIN
+
+Do not remove any existing functionality.
+
+Preserve the following:
+
+Home Screen
+
+-   Player Profile.
+-   Player Level.
+-   EXP Bar.
+-   SL Coins.
+-   Shop Button.
+-   Inventory Button.
+-   Daily Mission.
+-   Penalty System.
+-   Reward & Level.
+-   Activity / History.
+-   Random Mission.
+
+Daily Mission
+
+-   Push-ups.
+-   Squats.
+-   Leg Raises.
+-   Mountain Climbers.
+-   Plank.
+-   Checkbox Tracking.
+-   Hydration Tracker.
+-   Habit Tracker.
+-   Submit Button.
+
+Keep hydration goals configurable. Do not force excessive water intake.
+
+Reward System
+
+-   EXP Acquisition.
+-   Level-Up.
+-   Random Rewards.
+-   Reward History.
+
+Random Mission
+
+-   Random Mission Generation.
+-   Accept / Reject.
+-   Completion Tracking.
+-   Small SL Coin Rewards.
+
+Inventory
+
+-   Equip Items.
+-   Use Items.
+-   Sell Items.
+-   Item Quantities.
+-   Equipped Loadout.
+
+Activity / History
+
+-   15-Day Activity Records.
+-   Daily Workout Records.
+-   Hydration Records.
+-   Habit Records.
+-   Penalty Records.
+-   EXP Earned.
+-   SL Coins Earned.
+-   Automatic removal of history older than 15 days.
+
+Preserve all existing V1.0 data during migration.
+
+------------------------------------------------------------------------
+
+PART 9: SETTINGS AND PLAYER PROFILE
+
+Add a premium Settings screen.
+
+Include: - Player Profile. - Name and Surname. - Date of Birth privacy
+settings. - Sound ON/OFF. - Notification Settings. - Theme
+Preferences. - Hydration Goal Settings. - Daily Mission Preferences. -
+Account Logout.
+
+Allow the player to edit their profile without losing progression.
+
+------------------------------------------------------------------------
+
+PART 10: DATABASE AND DATA MANAGEMENT
+
+Use reliable persistent storage.
+
+The following information must remain saved:
+
+PLAYER DATA: - Player ID. - First Name. - Surname. - Date of Birth, if
+needed. - Current Level. - Current Rank. - Current EXP. - Total EXP. -
+SL Coins.
+
+REWARD DATA: - Login Rewards. - Loot Boxes. - Reward History. - Item
+Acquisition.
+
+INVENTORY DATA: - Item Name. - Item Quantity. - Item Rarity. - Equipped
+Status. - Item Usage. - Item Selling.
+
+SHOP DATA: - Purchase Records. - Purchased Mobile Time. - Workout
+Reduction Pass. - Workout Protection. - Active Special Items.
+
+MISSION DATA: - Daily Missions. - Workout Completion. - Hydration. -
+Habit Tracking. - Random Missions.
+
+PENALTY DATA: - Penalty Generation. - Penalty Cost. - Coin Deduction. -
+Item Deduction. - Penalty Completion.
+
+RANK DATA: - Current Rank. - Rank History. - Rank Progress. - Rank
+Rewards.
+
+Implement safe data migration from V1.0 to V2.0.
+
+Never duplicate login rewards, EXP, SL Coins or item transactions.
+
+Use reliable timestamps and the player’s local timezone.
+
+If cloud synchronization is available, use secure authenticated storage.
+Otherwise, implement persistent local storage and explain its
+limitations.
+
+------------------------------------------------------------------------
+
+PART 11: FINAL QUALITY AND TESTING
+
+Before completing V2.0, test all features.
+
+Required testing:
+
+1.  Registration and Login.
+2.  Profile Persistence.
+3.  Daily Login Rewards.
+4.  Seven-Day Reward Calendar.
+5.  Silver Loot Box.
+6.  Gold Loot Box.
+7.  Random Item Generation.
+8.  Inventory.
+9.  Equip and Use.
+10. Item Selling.
+11. Mobile Time Purchase.
+12. Mobile Time Timer.
+13. Extra Exercise Purchase.
+14. Workout Reduction Pass.
+15. Workout Protection.
+16. Penalty Coin Deduction.
+17. Penalty Item Deduction.
+18. Hunter Rank Screen.
+19. Rank Progression.
+20. Rank-Up Rewards.
+21. Existing EXP System.
+22. Existing Daily Missions.
+23. Existing Activity History.
+24. Persistent Storage.
+25. Mobile Responsiveness.
+26. Sound Effects.
+
+Check that no feature accidentally breaks another feature.
+
+------------------------------------------------------------------------
+
+FINAL DEVELOPMENT INSTRUCTION
+
+Upgrade the existing HUNTER SYSTEM V1.0 into a complete V2.0
+application.
+
+The new version must have: - Premium dark modern UI. - Complete Player
+Login. - Weekly Daily Login Rewards. - Silver and Gold Loot Boxes. - New
+Collectible Items. - Expanded Inventory. - Updated Shop. - Mobile Time
+Shop. - Workout Reduction Pass. - Workout Protection. - Expanded
+Exercise Collection. - Updated Penalty System. - Ten-Rank Hunter
+Progression. - Rank-Up Rewards. - Original V1.0 features. - Persistent
+Data. - Smooth Animations. - Original System Sound Effects.
+
+Do not sacrifice functionality for visual appearance.
+
+Do not sacrifice existing features for new features.
+
+Do not create a static prototype.
+
+Build the actual working application.
+
+FINAL VISION:
+
+The player should feel that they have awakened as a Hunter and are
+progressing through their own personal RPG system.
+
+Every mission, reward, item, level, rank and achievement should feel
+like part of a connected game world.
+
+PROJECT NAME:
+
+HUNTER SYSTEM – V2.0 AWAKENING UPDATE.

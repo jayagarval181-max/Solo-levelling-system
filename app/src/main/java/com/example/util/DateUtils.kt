@@ -29,6 +29,9 @@ object DateUtils {
         return newFormatter().format(cal.time)
     }
 
+    fun tomorrowKey(nowMs: Long = System.currentTimeMillis()): String =
+        daysAgoKey(-1, nowMs)
+
     fun daysBetween(olderKey: String, newerKey: String): Int {
         return runCatching {
             val fmt = newFormatter()

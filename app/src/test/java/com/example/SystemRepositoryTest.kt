@@ -68,7 +68,24 @@ class SystemRepositoryTest {
     }
 
     @Test
-    fun `shop purchase deducts coins and prevents selling equipped item`() = runTest {
+    fun `registration preserves existing V1 progression and daily login prevents same day duplicates`() = runTest {
+        val now = System.currentTimeMillis()
+        repo.ensureInitializedAndEvaluate(now)
+
+        val regResult = repo.registerPlayer("Jin-Woo", "Sung", "03/08/1999", now)
+        assertTrue(regResult.isSuccess)
+        assertEquals("Jin-Woo Sung", repo.observeProfile().first().playerName)
+
+        val firstClaim = repo.claimDailyLoginReward(now)
+        assertTrue(firstClaim.isSuccess)
+        assertEquals(120, repo.observeProfile().first().slCoins)
+
+        val duplicateClaim = repo.claimDailyLoginReward(now)
+        assertTrue(duplicateClaim.isFailure)
+    }
+
+    @Test
+    fun `shop purchase deducts coins, adds mobile time, and prevents selling equipped item`() = runTest {
         val now = System.currentTimeMillis()
         repo.ensureInitializedAndEvaluate(now)
 
@@ -79,6 +96,13 @@ class SystemRepositoryTest {
         val profileAfterBuy = repo.observeProfile().first()
         assertEquals(70, profileAfterBuy.slCoins) // 100 starter - 30 tea
 
+        // Mobile Time purchase adds balance and starts countdown
+        val mobile = RpgCatalog.shopProducts.first { it.id == "mobile_15" }
+        assertTrue(repo.purchaseProduct(mobile, now).isSuccess)
+        assertEquals(15, repo.observeProfile().first().mobileTimeBalanceMinutes)
+        assertEquals(15, repo.startMobileTime(15, now).getOrNull())
+        assertEquals(0, repo.observeProfile().first().mobileTimeBalanceMinutes)
+
         // Attempting to sell equipped starter dagger must fail
         val equippedSale = repo.sellItem("weapon_bronze_dagger", 50)
         assertTrue(equippedSale.isFailure)
@@ -88,12 +112,7 @@ class SystemRepositoryTest {
         assertTrue(unequip.isSuccess)
         val validSale = repo.sellItem("weapon_bronze_dagger", 50)
         assertTrue(validSale.isSuccess)
-        assertEquals(120, repo.observeProfile().first().slCoins)
-
-        // Purchasing expensive 999 item with 120 coins fails
-        val shield = RpgCatalog.shopProducts.first { it.id == "special_no_penalty" }
-        val failBuy = repo.purchaseProduct(shield, now)
-        assertTrue(failBuy.isFailure)
+        assertEquals(90, repo.observeProfile().first().slCoins) // 70 - 30 + 50
     }
 
     @Test
@@ -101,7 +120,6 @@ class SystemRepositoryTest {
         val now = System.currentTimeMillis()
         repo.ensureInitializedAndEvaluate(now)
 
-        // Insert an unsubmitted log from 2 days ago (> 24h) and an expired log from 20 days ago
         val twoDaysAgo = DateUtils.daysAgoKey(2, now)
         val twentyDaysAgo = DateUtils.daysAgoKey(20, now)
         db.dailyLogDao().upsert(

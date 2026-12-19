@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -25,11 +26,10 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.MonetizationOn
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -53,13 +54,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,31 +65,40 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.graphics.drawscope.rotate
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import com.example.data.LevelUpCelebrationEvent
+import com.example.data.RankUpCelebrationEvent
 import com.example.data.SystemNotificationEvent
 import com.example.domain.ItemRarity
+import com.example.domain.LootBoxOutcome
 import com.example.domain.RandomMissionTemplate
-import com.example.ui.theme.DeepNavy
+import com.example.domain.RpgCatalog
 import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.EmeraldSuccess
 import com.example.ui.theme.GoldCoin
-import com.example.ui.theme.HoloBorder
+import com.example.ui.theme.GraphiteDark
 import com.example.ui.theme.HoloBorderDim
-import com.example.ui.theme.HoloDangerBorder
 import com.example.ui.theme.HoloGoldBorder
 import com.example.ui.theme.IceHolo
+import com.example.ui.theme.LocalSystemAccent
+import com.example.ui.theme.MetallicGold
+import com.example.ui.theme.MidnightBlack
 import com.example.ui.theme.MonarchViolet
 import com.example.ui.theme.ObsidianVoid
 import com.example.ui.theme.PanelGlass
@@ -104,10 +110,13 @@ import com.example.ui.theme.RarityEpic
 import com.example.ui.theme.RarityLegendary
 import com.example.ui.theme.RarityRare
 import com.example.ui.theme.RarityUncommon
+import com.example.ui.theme.RoyalPurple
+import com.example.ui.theme.SubtleSilver
 import com.example.ui.theme.SystemCyan
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import kotlinx.coroutines.delay
 
 fun rarityColor(rarityName: String): Color = when (rarityName.uppercase()) {
     ItemRarity.LEGENDARY.name, "LEGENDARY" -> RarityLegendary
@@ -117,17 +126,22 @@ fun rarityColor(rarityName: String): Color = when (rarityName.uppercase()) {
     else -> RarityCommon
 }
 
+fun rankColor(rankCode: String): Color = rankVisualTheme(rankCode).primary
+
 @Composable
 fun SystemBackground(
+    rankCode: String = "E",
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
+    val accent = LocalSystemAccent.current
+    val rColor = rankColor(rankCode)
     val infiniteTransition = rememberInfiniteTransition(label = "bg_pulse")
     val scanOffset by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 7000, easing = LinearEasing),
+            animation = tween(durationMillis = 9000, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "scanline"
@@ -138,16 +152,16 @@ fun SystemBackground(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(ObsidianVoid, DeepNavy, Color(0xFF050A17))
+                    colors = listOf(MidnightBlack, ObsidianVoid, Color(0xFF070C17))
                 )
             )
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val step = 56.dp.toPx()
+            val step = 64.dp.toPx()
             var x = 0f
             while (x < size.width) {
                 drawLine(
-                    color = ElectricBlue.copy(alpha = 0.055f),
+                    color = accent.copy(alpha = 0.035f),
                     start = Offset(x, 0f),
                     end = Offset(x, size.height),
                     strokeWidth = 1f
@@ -157,20 +171,19 @@ fun SystemBackground(
             var y = 0f
             while (y < size.height) {
                 drawLine(
-                    color = SystemCyan.copy(alpha = 0.045f),
+                    color = ElectricBlue.copy(alpha = 0.03f),
                     start = Offset(0f, y),
                     end = Offset(size.width, y),
                     strokeWidth = 1f
                 )
                 y += step
             }
-            // Subtle sweeping holographic horizon beam
             val beamY = size.height * scanOffset
             drawRect(
                 brush = Brush.verticalGradient(
                     colors = listOf(
                         Color.Transparent,
-                        SystemCyan.copy(alpha = 0.06f),
+                        accent.copy(alpha = 0.04f),
                         Color.Transparent
                     ),
                     startY = (beamY - 90f).coerceAtLeast(0f),
@@ -178,6 +191,7 @@ fun SystemBackground(
                 )
             )
         }
+        AmbientManaParticleLayer(rankColor = rColor)
         content()
     }
 }
@@ -185,7 +199,7 @@ fun SystemBackground(
 @Composable
 fun HoloPanel(
     modifier: Modifier = Modifier,
-    borderColor: Color = HoloBorder,
+    borderColor: Color = LocalSystemAccent.current.copy(alpha = 0.48f),
     backgroundColor: Color = PanelGlass,
     animateBorder: Boolean = false,
     onClick: (() -> Unit)? = null,
@@ -195,10 +209,10 @@ fun HoloPanel(
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "holo_border")
     val glowAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.45f,
-        targetValue = 0.95f,
+        initialValue = 0.42f,
+        targetValue = 0.85f,
         animationSpec = infiniteRepeatable(
-            animation = tween(1600, easing = LinearEasing),
+            animation = tween(2200, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "glow_alpha"
@@ -207,25 +221,25 @@ fun HoloPanel(
 
     val baseMod = modifier
         .let { if (testTag != null) it.testTag(testTag) else it }
-        .clip(RoundedCornerShape(12.dp))
-        .background(backgroundColor)
-        .border(1.dp, effectiveBorder, RoundedCornerShape(12.dp))
+        .clip(RoundedCornerShape(14.dp))
+        .background(
+            Brush.verticalGradient(
+                listOf(backgroundColor, GraphiteDark.copy(alpha = 0.88f))
+            )
+        )
+        .border(0.9.dp, effectiveBorder, RoundedCornerShape(14.dp))
         .drawBehind {
-            val bracket = 12.dp.toPx()
-            val stroke = 2.dp.toPx()
-            val accent = effectiveBorder.copy(alpha = 0.95f)
-            // Top-left corner bracket
-            drawLine(accent, Offset(0f, 0f), Offset(bracket, 0f), stroke, StrokeCap.Square)
-            drawLine(accent, Offset(0f, 0f), Offset(0f, bracket), stroke, StrokeCap.Square)
-            // Top-right corner bracket
-            drawLine(accent, Offset(size.width - bracket, 0f), Offset(size.width, 0f), stroke, StrokeCap.Square)
-            drawLine(accent, Offset(size.width, 0f), Offset(size.width, bracket), stroke, StrokeCap.Square)
-            // Bottom-left corner bracket
-            drawLine(accent, Offset(0f, size.height), Offset(bracket, size.height), stroke, StrokeCap.Square)
-            drawLine(accent, Offset(0f, size.height - bracket), Offset(0f, size.height), stroke, StrokeCap.Square)
-            // Bottom-right corner bracket
-            drawLine(accent, Offset(size.width - bracket, size.height), Offset(size.width, size.height), stroke, StrokeCap.Square)
-            drawLine(accent, Offset(size.width, size.height - bracket), Offset(size.width, size.height), stroke, StrokeCap.Square)
+            val bracket = 10.dp.toPx()
+            val stroke = 1.8.dp.toPx()
+            val cornerAccent = effectiveBorder.copy(alpha = 0.9f)
+            drawLine(cornerAccent, Offset(0f, 0f), Offset(bracket, 0f), stroke, StrokeCap.Square)
+            drawLine(cornerAccent, Offset(0f, 0f), Offset(0f, bracket), stroke, StrokeCap.Square)
+            drawLine(cornerAccent, Offset(size.width - bracket, 0f), Offset(size.width, 0f), stroke, StrokeCap.Square)
+            drawLine(cornerAccent, Offset(size.width, 0f), Offset(size.width, bracket), stroke, StrokeCap.Square)
+            drawLine(cornerAccent, Offset(0f, size.height), Offset(bracket, size.height), stroke, StrokeCap.Square)
+            drawLine(cornerAccent, Offset(0f, size.height - bracket), Offset(0f, size.height), stroke, StrokeCap.Square)
+            drawLine(cornerAccent, Offset(size.width - bracket, size.height), Offset(size.width, size.height), stroke, StrokeCap.Square)
+            drawLine(cornerAccent, Offset(size.width, size.height - bracket), Offset(size.width, size.height), stroke, StrokeCap.Square)
         }
         .let { if (onClick != null) it.clickable(onClick = onClick) else it }
 
@@ -241,7 +255,7 @@ fun HoloPrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    accentColor: Color = SystemCyan,
+    accentColor: Color = LocalSystemAccent.current,
     testTag: String? = null
 ) {
     Button(
@@ -249,12 +263,12 @@ fun HoloPrimaryButton(
         enabled = enabled,
         shape = RoundedCornerShape(10.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = accentColor.copy(alpha = 0.18f),
+            containerColor = accentColor.copy(alpha = 0.16f),
             contentColor = if (accentColor == GoldCoin) GoldCoin else IceHolo,
-            disabledContainerColor = PanelNavy.copy(alpha = 0.5f),
+            disabledContainerColor = GraphiteDark.copy(alpha = 0.55f),
             disabledContentColor = TextMuted
         ),
-        border = BorderStroke(1.2.dp, if (enabled) accentColor else TextMuted.copy(alpha = 0.4f)),
+        border = BorderStroke(1.dp, if (enabled) accentColor.copy(alpha = 0.85f) else TextMuted.copy(alpha = 0.35f)),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         modifier = modifier
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
@@ -270,6 +284,71 @@ fun HoloPrimaryButton(
 }
 
 @Composable
+fun RankBadge(
+    rankCode: String,
+    size: Dp = 38.dp,
+    animated: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    RankLogoEmblem(
+        rankCode = rankCode,
+        size = size,
+        animated = animated,
+        showCodeOverlay = true,
+        modifier = modifier
+    )
+}
+
+@Composable
+fun LootChestArt(
+    isGold: Boolean,
+    size: Dp = 46.dp,
+    modifier: Modifier = Modifier
+) {
+    val bodyColor = if (isGold) MetallicGold else SubtleSilver
+    val trimColor = if (isGold) Color(0xFFFEF08A) else Color(0xFFF8FAFC)
+    val glowColor = if (isGold) GoldCoin else SystemCyan
+
+    Canvas(modifier = modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        // Soft aura
+        drawCircle(
+            color = glowColor.copy(alpha = 0.18f),
+            radius = w * 0.48f,
+            center = Offset(w / 2f, h / 2f)
+        )
+        // Chest lid
+        drawRoundRect(
+            color = bodyColor.copy(alpha = 0.9f),
+            topLeft = Offset(w * 0.14f, h * 0.22f),
+            size = Size(w * 0.72f, h * 0.26f),
+            cornerRadius = CornerRadius(w * 0.08f, w * 0.08f)
+        )
+        // Chest base
+        drawRoundRect(
+            color = bodyColor.copy(alpha = 0.72f),
+            topLeft = Offset(w * 0.16f, h * 0.46f),
+            size = Size(w * 0.68f, h * 0.34f),
+            cornerRadius = CornerRadius(w * 0.06f, w * 0.06f)
+        )
+        // Trim & lock clasp
+        drawRoundRect(
+            color = trimColor,
+            topLeft = Offset(w * 0.14f, h * 0.43f),
+            size = Size(w * 0.72f, h * 0.07f),
+            cornerRadius = CornerRadius(4f, 4f)
+        )
+        drawRoundRect(
+            color = trimColor,
+            topLeft = Offset(w * 0.43f, h * 0.40f),
+            size = Size(w * 0.14f, h * 0.16f),
+            cornerRadius = CornerRadius(4f, 4f)
+        )
+    }
+}
+
+@Composable
 fun SystemHeaderBar(
     title: String,
     slCoins: Int,
@@ -277,6 +356,7 @@ fun SystemHeaderBar(
     onBack: () -> Unit,
     onToggleSound: () -> Unit
 ) {
+    val accent = LocalSystemAccent.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -296,7 +376,7 @@ fun SystemHeaderBar(
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = "Navigate back",
-                tint = SystemCyan
+                tint = accent
             )
         }
 
@@ -304,9 +384,9 @@ fun SystemHeaderBar(
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "[SYSTEM]",
+                text = "[SYSTEM // V2.0]",
                 style = MaterialTheme.typography.labelSmall,
-                color = SystemCyan
+                color = accent
             )
             Text(
                 text = title,
@@ -333,7 +413,7 @@ fun SystemHeaderBar(
             Icon(
                 imageVector = if (soundEnabled) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
                 contentDescription = if (soundEnabled) "Mute system sound" else "Enable system sound",
-                tint = if (soundEnabled) SystemCyan else TextMuted
+                tint = if (soundEnabled) accent else TextMuted
             )
         }
     }
@@ -420,11 +500,66 @@ fun RestTimerBanner(
 }
 
 @Composable
+fun MobileTimeTimerBanner(
+    remainingSeconds: Int,
+    onStopEarly: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    if (remainingSeconds <= 0) return
+    val mins = remainingSeconds / 60
+    val secs = remainingSeconds % 60
+    val formatted = "%02d:%02d".format(mins, secs)
+
+    HoloPanel(
+        modifier = modifier.fillMaxWidth(),
+        borderColor = RoyalPurple,
+        animateBorder = true,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Rounded.PhoneAndroid,
+                    contentDescription = "Mobile Time timer",
+                    tint = RoyalPurple,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Column {
+                    Text(
+                        text = "MOBILE TIME ALLOWANCE",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = RoyalPurple
+                    )
+                    Text(
+                        text = formatted,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = TextPrimary
+                    )
+                }
+            }
+            OutlinedButton(
+                onClick = onStopEarly,
+                border = BorderStroke(1.dp, RoyalPurple.copy(alpha = 0.6f)),
+                modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            ) {
+                Text("END", style = MaterialTheme.typography.labelSmall, color = RoyalPurple)
+            }
+        }
+    }
+}
+
+@Composable
 fun SystemNotificationBanner(
     notification: SystemNotificationEvent?,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val systemAccent = LocalSystemAccent.current
     AnimatedVisibility(
         visible = notification != null,
         enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
@@ -435,10 +570,10 @@ fun SystemNotificationBanner(
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         notification?.let { event ->
-            val accent = if (event.isPenalty) PenaltyCrimson else SystemCyan
+            val accent = if (event.isPenalty) PenaltyCrimson else systemAccent
             HoloPanel(
                 borderColor = accent,
-                backgroundColor = Color(0xF2081226),
+                backgroundColor = Color(0xF5070D1B),
                 animateBorder = true,
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
                 onClick = onDismiss,
@@ -469,7 +604,7 @@ fun SystemNotificationBanner(
                     }
                     IconButton(
                         onClick = onDismiss,
-                        modifier = Modifier.size(36.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
@@ -490,7 +625,7 @@ fun SystemConfirmDialog(
     message: String,
     confirmLabel: String = "YES",
     dismissLabel: String = "NO",
-    accentColor: Color = SystemCyan,
+    accentColor: Color = LocalSystemAccent.current,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -498,7 +633,7 @@ fun SystemConfirmDialog(
         HoloPanel(
             modifier = Modifier.widthIn(max = 420.dp),
             borderColor = accentColor,
-            backgroundColor = Color(0xFA09142B),
+            backgroundColor = Color(0xFA080E1E),
             animateBorder = true,
             contentPadding = PaddingValues(20.dp)
         ) {
@@ -553,11 +688,12 @@ fun RandomMissionModal(
     onAccept: () -> Unit,
     onReject: () -> Unit
 ) {
+    val accent = LocalSystemAccent.current
     Dialog(onDismissRequest = onReject) {
         HoloPanel(
             modifier = Modifier.widthIn(max = 440.dp),
-            borderColor = SystemCyan,
-            backgroundColor = Color(0xFA071329),
+            borderColor = accent,
+            backgroundColor = Color(0xFA071022),
             animateBorder = true,
             contentPadding = PaddingValues(20.dp)
         ) {
@@ -565,14 +701,14 @@ fun RandomMissionModal(
                 Icon(
                     imageVector = Icons.Rounded.AutoAwesome,
                     contentDescription = "Random Mission",
-                    tint = SystemCyan,
+                    tint = accent,
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "[SYSTEM] RANDOM QUEST",
                     style = MaterialTheme.typography.labelLarge,
-                    color = SystemCyan
+                    color = accent
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
@@ -604,7 +740,7 @@ fun RandomMissionModal(
                 Text(
                     text = "+${mission.expReward} EXP",
                     style = MaterialTheme.typography.labelMedium,
-                    color = SystemCyan
+                    color = accent
                 )
             }
             Spacer(modifier = Modifier.height(18.dp))
@@ -626,10 +762,141 @@ fun RandomMissionModal(
                 HoloPrimaryButton(
                     text = "ACCEPT",
                     onClick = onAccept,
-                    accentColor = SystemCyan,
+                    accentColor = accent,
                     modifier = Modifier.weight(1f),
                     testTag = "accept_random_mission_button"
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun CelebrationRaysBackground(
+    primaryColor: Color,
+    secondaryColor: Color = GoldCoin,
+    modifier: Modifier = Modifier
+) {
+    val transition = rememberInfiniteTransition(label = "celebration_rays")
+    val spin by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 14000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "rays_spin"
+    )
+    val pulse by transition.animateFloat(
+        initialValue = 0.55f,
+        targetValue = 1.0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "rays_pulse"
+    )
+
+    Canvas(modifier = modifier.fillMaxSize()) {
+        val c = Offset(size.width / 2f, size.height * 0.42f)
+        val rayLen = size.maxDimension * 0.72f
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(primaryColor.copy(alpha = 0.25f * pulse), Color.Transparent),
+                center = c,
+                radius = rayLen * 0.7f
+            ),
+            radius = rayLen * 0.7f,
+            center = c
+        )
+        rotate(spin, c) {
+            val rayCount = 12
+            for (i in 0 until rayCount) {
+                val angle = ((i * (360f / rayCount)) * PI / 180.0).toFloat()
+                val end = Offset(c.x + rayLen * cos(angle), c.y + rayLen * sin(angle))
+                val col = if (i % 2 == 0) primaryColor else secondaryColor
+                drawLine(
+                    brush = Brush.linearGradient(
+                        colors = listOf(col.copy(alpha = 0.24f * pulse), Color.Transparent),
+                        start = c,
+                        end = end
+                    ),
+                    start = c,
+                    end = end,
+                    strokeWidth = 10.dp.toPx()
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun AwakeningOverlay(
+    playerFullName: String,
+    rankCode: String,
+    onDismiss: () -> Unit
+) {
+    val accent = LocalSystemAccent.current
+    val rankTheme = rankVisualTheme(rankCode)
+    Dialog(onDismissRequest = onDismiss) {
+        AnimatedVisibility(visible = true, enter = scaleIn(initialScale = 0.72f) + fadeIn(tween(320))) {
+            HoloPanel(
+                modifier = Modifier.widthIn(max = 440.dp),
+                borderColor = accent,
+                backgroundColor = Color(0xFC050A17),
+                animateBorder = true,
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    CelebrationRaysBackground(primaryColor = accent, secondaryColor = rankTheme.primary, modifier = Modifier.matchParentSize())
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "[SYSTEM AWAKENING COMPLETE]",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = accent
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = "WELCOME, HUNTER",
+                            style = MaterialTheme.typography.displayMedium,
+                            color = GoldCoin,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                        RankBadge(rankCode = rankCode, size = 92.dp)
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = rankTheme.emblemTitle.uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = rankTheme.primary
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = playerFullName,
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = TextPrimary,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "You have accepted the qualifications to become a Player. Your real-life progression system is now active.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(20.dp))
+                        HoloPrimaryButton(
+                            text = "ENTER SYSTEM",
+                            onClick = onDismiss,
+                            accentColor = accent,
+                            modifier = Modifier.fillMaxWidth(),
+                            testTag = "dismiss_awakening_button"
+                        )
+                    }
+                }
             }
         }
     }
@@ -640,99 +907,103 @@ fun LevelUpOverlay(
     event: LevelUpCelebrationEvent,
     onDismiss: () -> Unit
 ) {
+    val accent = LocalSystemAccent.current
     Dialog(onDismissRequest = onDismiss) {
         AnimatedVisibility(
             visible = true,
-            enter = scaleIn(initialScale = 0.85f) + fadeIn()
+            enter = scaleIn(initialScale = 0.72f) + fadeIn(tween(300))
         ) {
             HoloPanel(
                 modifier = Modifier.widthIn(max = 440.dp),
                 borderColor = GoldCoin,
-                backgroundColor = Color(0xFA08132B),
+                backgroundColor = Color(0xFA081024),
                 animateBorder = true,
-                contentPadding = PaddingValues(24.dp)
+                contentPadding = PaddingValues(0.dp)
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "[SYSTEM NOTIFICATION]",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = SystemCyan
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "LEVEL UP!",
-                        style = MaterialTheme.typography.displayMedium,
-                        color = GoldCoin
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(84.dp)
-                            .clip(CircleShape)
-                            .background(
-                                Brush.radialGradient(
-                                    listOf(SystemCyan.copy(alpha = 0.35f), PanelNavyElevated)
-                                )
-                            )
-                            .border(2.dp, SystemCyan, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("LV", style = MaterialTheme.typography.labelSmall, color = IceHolo)
-                            Text(
-                                "${event.newLevel}",
-                                style = MaterialTheme.typography.displayMedium,
-                                color = TextPrimary
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = "NEW REWARD ACQUIRED",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = EmeraldSuccess
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    CelebrationRaysBackground(primaryColor = GoldCoin, secondaryColor = accent, modifier = Modifier.matchParentSize())
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(PanelNavyElevated)
-                            .border(1.dp, rarityColor(event.rewardRarity), RoundedCornerShape(10.dp))
-                            .padding(14.dp),
+                        modifier = Modifier.fillMaxWidth().padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = event.rewardName,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = TextPrimary,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "${event.rewardRarity.uppercase()} • ${event.valueText}",
+                            text = "[SYSTEM NOTIFICATION]",
                             style = MaterialTheme.typography.labelMedium,
-                            color = rarityColor(event.rewardRarity)
+                            color = accent
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = event.rewardDescription,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary,
-                            textAlign = TextAlign.Center
+                            text = "LEVEL UP!",
+                            style = MaterialTheme.typography.displayMedium,
+                            color = GoldCoin
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(94.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.radialGradient(
+                                        listOf(GoldCoin.copy(alpha = 0.28f), accent.copy(alpha = 0.18f), PanelNavyElevated)
+                                    )
+                                )
+                                .border(2.5.dp, Brush.linearGradient(listOf(GoldCoin, accent)), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text("LV", style = MaterialTheme.typography.labelSmall, color = IceHolo)
+                                Text(
+                                    "${event.newLevel}",
+                                    style = MaterialTheme.typography.displayMedium,
+                                    color = TextPrimary
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "NEW REWARD ACQUIRED",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = EmeraldSuccess
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(PanelNavyElevated.copy(alpha = 0.92f))
+                                .border(1.dp, rarityColor(event.rewardRarity), RoundedCornerShape(10.dp))
+                                .padding(14.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = event.rewardName,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = TextPrimary,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "${event.rewardRarity.uppercase()} • ${event.valueText}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = rarityColor(event.rewardRarity)
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = event.rewardDescription,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(20.dp))
+                        HoloPrimaryButton(
+                            text = "CLAIM & CONTINUE",
+                            onClick = onDismiss,
+                            accentColor = GoldCoin,
+                            modifier = Modifier.fillMaxWidth(),
+                            testTag = "dismiss_level_up_button"
                         )
                     }
-                    Spacer(modifier = Modifier.height(20.dp))
-                    HoloPrimaryButton(
-                        text = "CLAIM & CONTINUE",
-                        onClick = onDismiss,
-                        accentColor = GoldCoin,
-                        modifier = Modifier.fillMaxWidth(),
-                        testTag = "dismiss_level_up_button"
-                    )
                 }
             }
         }
@@ -740,105 +1011,268 @@ fun LevelUpOverlay(
 }
 
 @Composable
-fun SettingsModal(
-    currentName: String,
-    soundEnabled: Boolean,
-    onSaveName: (String) -> Unit,
-    onToggleSound: (Boolean) -> Unit,
+fun RankUpOverlay(
+    event: RankUpCelebrationEvent,
     onDismiss: () -> Unit
 ) {
-    var nameInput by remember(currentName) { mutableStateOf(currentName) }
+    val theme = rankVisualTheme(event.newRankCode)
+    val color = theme.primary
+    Dialog(onDismissRequest = onDismiss) {
+        AnimatedVisibility(visible = true, enter = scaleIn(initialScale = 0.68f) + fadeIn(tween(340))) {
+            HoloPanel(
+                modifier = Modifier.widthIn(max = 440.dp),
+                borderColor = color,
+                backgroundColor = Color(0xFA070B1A),
+                animateBorder = true,
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    CelebrationRaysBackground(primaryColor = color, secondaryColor = theme.secondary, modifier = Modifier.matchParentSize())
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "[HUNTER ASSOCIATION PROMOTION]",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = color
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "RANK UP!",
+                            style = MaterialTheme.typography.displayMedium,
+                            color = GoldCoin
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                        RankBadge(rankCode = event.newRankCode, size = 104.dp)
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = theme.emblemTitle.uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = theme.secondary
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "${event.newRankCode}-RANK • ${event.newRankTitle}",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = TextPrimary,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(PanelNavyElevated.copy(alpha = 0.92f))
+                                .border(1.dp, GoldCoin.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
+                                .padding(14.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                text = "RANK-UP REWARD GRANTED",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = GoldCoin
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = event.rewardName,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = TextPrimary,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(20.dp))
+                        HoloPrimaryButton(
+                            text = "ACKNOWLEDGE",
+                            onClick = onDismiss,
+                            accentColor = color,
+                            modifier = Modifier.fillMaxWidth(),
+                            testTag = "dismiss_rank_up_button"
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun LootBoxOpeningOverlay(
+    outcome: LootBoxOutcome,
+    onDismiss: () -> Unit
+) {
+    var revealed by remember(outcome) { mutableStateOf(false) }
+    val shakeTransition = rememberInfiniteTransition(label = "chest_shake")
+    val shakeAngle by shakeTransition.animateFloat(
+        initialValue = -7f,
+        targetValue = 7f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(90, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "shake_angle"
+    )
+    LaunchedEffect(outcome) {
+        delay(850L)
+        revealed = true
+    }
+
+    val isGold = outcome.boxName.contains("Gold", ignoreCase = true)
+    val accent = if (revealed) rarityColor(outcome.rarity.name) else if (isGold) GoldCoin else SubtleSilver
 
     Dialog(onDismissRequest = onDismiss) {
         HoloPanel(
-            modifier = Modifier.widthIn(max = 420.dp),
+            modifier = Modifier.widthIn(max = 440.dp),
+            borderColor = accent,
+            backgroundColor = Color(0xFC060B18),
+            animateBorder = true,
+            contentPadding = PaddingValues(0.dp)
+        ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                if (revealed) {
+                    CelebrationRaysBackground(primaryColor = accent, secondaryColor = GoldCoin, modifier = Modifier.matchParentSize())
+                }
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = outcome.boxName.uppercase(),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (isGold) GoldCoin else SubtleSilver
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    if (!revealed) {
+                        Box(
+                            modifier = Modifier.size(96.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                val r = size.minDimension / 2f
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(accent.copy(alpha = 0.35f), Color.Transparent),
+                                        center = Offset(r, r),
+                                        radius = r
+                                    ),
+                                    radius = r
+                                )
+                                rotate(shakeAngle, Offset(r, r)) {
+                                    drawCircle(
+                                        color = accent.copy(alpha = 0.5f),
+                                        radius = r * 0.85f,
+                                        center = Offset(r, r),
+                                        style = Stroke(2.dp.toPx())
+                                    )
+                                }
+                            }
+                            LootChestArt(isGold = isGold, size = 78.dp)
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "DECRYPTING REWARD SEAL...",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = SystemCyan
+                        )
+                    } else {
+                        Text(
+                            text = outcome.rarity.label.uppercase(),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = accent,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(accent.copy(alpha = 0.16f))
+                                .padding(horizontal = 12.dp, vertical = 4.dp)
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = outcome.rewardName,
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = TextPrimary,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = outcome.rewardDescription,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = "Added to Inventory • +10 EXP",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = EmeraldSuccess
+                        )
+                        Spacer(modifier = Modifier.height(18.dp))
+                        HoloPrimaryButton(
+                            text = "COLLECT REWARD",
+                            onClick = onDismiss,
+                            accentColor = accent,
+                            modifier = Modifier.fillMaxWidth(),
+                            testTag = "collect_loot_box_button"
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun LootBoxProbabilitiesDialog(onDismiss: () -> Unit) {
+    Dialog(onDismissRequest = onDismiss) {
+        HoloPanel(
+            modifier = Modifier.widthIn(max = 440.dp),
             borderColor = SystemCyan,
-            backgroundColor = Color(0xFA08132B),
+            backgroundColor = Color(0xFA080F1F),
             contentPadding = PaddingValues(20.dp)
         ) {
             Text(
-                text = "[SYSTEM SETTINGS]",
-                style = MaterialTheme.typography.labelLarge,
-                color = SystemCyan
+                text = "LOOT BOX DROP RATES",
+                style = MaterialTheme.typography.titleLarge,
+                color = TextPrimary
             )
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "HUNTER DESIGNATION",
-                style = MaterialTheme.typography.labelSmall,
+                text = "All loot boxes are earned through gameplay and roll randomized rewards by rarity weight.",
+                style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary
             )
-            Spacer(modifier = Modifier.height(6.dp))
-            OutlinedTextField(
-                value = nameInput,
-                onValueChange = { if (it.length <= 24) nameInput = it },
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = SystemCyan,
-                    unfocusedBorderColor = HoloBorderDim,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary,
-                    cursorColor = SystemCyan
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("player_name_input")
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(PanelNavyElevated)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(
-                        text = "System Sound Effects",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary
-                    )
-                    Text(
-                        text = if (soundEnabled) "Audio feedback ON" else "Muted",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
-                }
-                Switch(
-                    checked = soundEnabled,
-                    onCheckedChange = onToggleSound,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = ObsidianVoid,
-                        checkedTrackColor = SystemCyan
-                    ),
-                    modifier = Modifier.testTag("settings_sound_switch")
-                )
-            }
-            Spacer(modifier = Modifier.height(20.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    border = BorderStroke(1.dp, TextMuted),
-                    modifier = Modifier
-                        .weight(1f)
-                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Text("SILVER LOOT BOX", style = MaterialTheme.typography.labelLarge, color = SubtleSilver)
+            Spacer(modifier = Modifier.height(4.dp))
+            RpgCatalog.silverBoxProbabilities.forEach { p ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("CLOSE", style = MaterialTheme.typography.labelLarge, color = TextSecondary)
+                    Text(p.rarity.label, style = MaterialTheme.typography.bodySmall, color = rarityColor(p.rarity.name))
+                    Text("${p.percent}%", style = MaterialTheme.typography.labelMedium, color = TextPrimary)
                 }
-                HoloPrimaryButton(
-                    text = "SAVE",
-                    onClick = {
-                        onSaveName(nameInput)
-                        onDismiss()
-                    },
-                    modifier = Modifier.weight(1f),
-                    testTag = "save_settings_button"
-                )
             }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            Text("GOLD LOOT BOX", style = MaterialTheme.typography.labelLarge, color = GoldCoin)
+            Spacer(modifier = Modifier.height(4.dp))
+            RpgCatalog.goldBoxProbabilities.forEach { p ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(p.rarity.label, style = MaterialTheme.typography.bodySmall, color = rarityColor(p.rarity.name))
+                    Text("${p.percent}%", style = MaterialTheme.typography.labelMedium, color = TextPrimary)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
+            HoloPrimaryButton(
+                text = "CLOSE",
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }

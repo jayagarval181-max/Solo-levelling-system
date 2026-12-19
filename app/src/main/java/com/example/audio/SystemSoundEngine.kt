@@ -17,12 +17,21 @@ enum class SystemSound {
     LEVEL_UP,
     REWARD_RECEIVED,
     PENALTY_NOTIFICATION,
-    ITEM_PURCHASE
+    ITEM_PURCHASE,
+    AWAKENING,
+    LOOT_BOX_OPEN,
+    RANK_UP,
+    DAILY_LOGIN_CLAIM,
+    // V2.1 Action-specific SFX
+    WORKOUT_TICK,
+    HYDRATION_COMPLETE,
+    EQUIP_GEAR,
+    SELL_ITEM,
+    PENALTY_CLEARED
 }
 
 /**
  * Synthesizes original futuristic RPG holographic sound effects via PCM AudioTrack.
- * Zero copyrighted audio files; fails silently if device audio is unavailable.
  */
 class SystemSoundEngine {
     @Volatile
@@ -43,6 +52,11 @@ class SystemSoundEngine {
 
     private fun playPcm(samples: ShortArray) {
         val byteCount = samples.size * 2
+        val minBuf = AudioTrack.getMinBufferSize(
+            sampleRate,
+            AudioFormat.CHANNEL_OUT_MONO,
+            AudioFormat.ENCODING_PCM_16BIT
+        ).coerceAtLeast(byteCount)
         val track = AudioTrack.Builder()
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -57,11 +71,7 @@ class SystemSoundEngine {
                     .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                     .build()
             )
-            .setBufferSizeInBytes(byteCount.coerceAtLeast(AudioTrack.getMinBufferSize(
-                sampleRate,
-                AudioFormat.CHANNEL_OUT_MONO,
-                AudioFormat.ENCODING_PCM_16BIT
-            )))
+            .setBufferSizeInBytes(minBuf)
             .setTransferMode(AudioTrack.MODE_STATIC)
             .build()
 
@@ -124,6 +134,71 @@ class SystemSoundEngine {
                     ToneSegment(0.16f, 1479.98, 1567.98, 0.42, 2.0)
                 )
             )
+            SystemSound.AWAKENING -> renderSequence(
+                listOf(
+                    ToneSegment(0.12f, 261.63, 523.25, 0.38, 1.5),
+                    ToneSegment(0.12f, 523.25, 783.99, 0.40, 2.0),
+                    ToneSegment(0.14f, 783.99, 1046.50, 0.42, 2.0),
+                    ToneSegment(0.32f, 1046.50, 1567.98, 0.45, 1.5)
+                )
+            )
+            SystemSound.LOOT_BOX_OPEN -> renderSequence(
+                listOf(
+                    ToneSegment(0.08f, 330.00, 440.00, 0.32, 1.5),
+                    ToneSegment(0.08f, 440.00, 659.25, 0.36, 1.5),
+                    ToneSegment(0.10f, 880.00, 1318.51, 0.42, 2.0),
+                    ToneSegment(0.26f, 1567.98, 2093.00, 0.45, 2.0)
+                )
+            )
+            SystemSound.RANK_UP -> renderSequence(
+                listOf(
+                    ToneSegment(0.09f, 440.00, 440.00, 0.38, 2.0),
+                    ToneSegment(0.09f, 554.37, 554.37, 0.40, 2.0),
+                    ToneSegment(0.09f, 659.25, 659.25, 0.42, 2.0),
+                    ToneSegment(0.12f, 880.00, 880.00, 0.44, 2.0),
+                    ToneSegment(0.38f, 1108.73, 1760.00, 0.48, 1.5)
+                )
+            )
+            SystemSound.DAILY_LOGIN_CLAIM -> renderSequence(
+                listOf(
+                    ToneSegment(0.06f, 783.99, 783.99, 0.34, 2.0),
+                    ToneSegment(0.06f, 1046.50, 1046.50, 0.38, 2.0),
+                    ToneSegment(0.16f, 1567.98, 1567.98, 0.42, 1.5)
+                )
+            )
+            SystemSound.WORKOUT_TICK -> renderSequence(
+                listOf(
+                    ToneSegment(0.05f, 659.25, 987.77, 0.36, 2.0),
+                    ToneSegment(0.09f, 987.77, 1318.51, 0.40, 1.5)
+                )
+            )
+            SystemSound.HYDRATION_COMPLETE -> renderSequence(
+                listOf(
+                    ToneSegment(0.07f, 783.99, 1046.50, 0.32, 2.0),
+                    ToneSegment(0.07f, 1046.50, 1318.51, 0.35, 2.0),
+                    ToneSegment(0.16f, 1567.98, 1975.53, 0.38, 2.0)
+                )
+            )
+            SystemSound.EQUIP_GEAR -> renderSequence(
+                listOf(
+                    ToneSegment(0.05f, 440.00, 659.25, 0.36, 1.5),
+                    ToneSegment(0.11f, 880.00, 1174.66, 0.42, 2.0)
+                )
+            )
+            SystemSound.SELL_ITEM -> renderSequence(
+                listOf(
+                    ToneSegment(0.06f, 1174.66, 1479.98, 0.34, 2.0),
+                    ToneSegment(0.06f, 1479.98, 1760.00, 0.38, 2.0),
+                    ToneSegment(0.16f, 1760.00, 2093.00, 0.40, 1.5)
+                )
+            )
+            SystemSound.PENALTY_CLEARED -> renderSequence(
+                listOf(
+                    ToneSegment(0.07f, 523.25, 659.25, 0.36, 1.5),
+                    ToneSegment(0.08f, 783.99, 1046.50, 0.40, 2.0),
+                    ToneSegment(0.18f, 1046.50, 1318.51, 0.42, 2.0)
+                )
+            )
         }
     }
 
@@ -173,7 +248,6 @@ class SystemSoundEngine {
             notes.map { f -> ToneSegment(0.075f, f, f, 0.36, 2.0) } +
                 listOf(ToneSegment(0.38f, 1318.51, 1567.98, 0.44, 1.5))
         )
-        // Layer subtle sub-resonance chord on final tail
         val tailStart = (0.30f * sampleRate).toInt().coerceAtMost(arpeggio.size)
         for (i in tailStart until arpeggio.size) {
             val t = (i - tailStart).toDouble() / (arpeggio.size - tailStart).coerceAtLeast(1)

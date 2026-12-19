@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,9 +29,10 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.TrendingDown
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -40,11 +41,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +54,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.data.local.DailyExerciseEntity
+import com.example.domain.HabitType
 import com.example.domain.RpgCalculations
 import com.example.ui.HunterSystemUiState
 import com.example.ui.components.HoloPanel
@@ -60,17 +63,22 @@ import com.example.ui.components.SystemHeaderBar
 import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.EmeraldSuccess
 import com.example.ui.theme.GoldCoin
-import com.example.ui.theme.HoloBorder
 import com.example.ui.theme.HoloBorderDim
+import com.example.ui.theme.LocalSystemAccent
 import com.example.ui.theme.ObsidianVoid
 import com.example.ui.theme.PanelNavyElevated
 import com.example.ui.theme.PenaltyCrimson
-import com.example.ui.theme.SystemCyan
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.ui.theme.WarningAmber
 import com.example.util.DateUtils
+
+private enum class DailyMissionTab(val label: String) {
+    WORKOUT("Workout"),
+    HYDRATION("Hydration"),
+    HABITS("Habits")
+}
 
 @Composable
 fun DailyMissionScreen(
@@ -81,10 +89,22 @@ fun DailyMissionScreen(
     onAdjustWater: (Int) -> Unit,
     onAdjustWaterTarget: (Int) -> Unit,
     onUpdateHabit: (String, String) -> Unit,
-    onRequestSubmit: () -> Unit
+    onRequestSubmit: () -> Unit,
+    onOpenCustomizeWorkout: () -> Unit,
+    onSaveHabit: (String?, String, String, HabitType, Int, Int, Int) -> Unit,
+    onArchiveHabit: (String) -> Unit,
+    onCompleteGoodHabit: (String, String) -> Unit,
+    onRecordBadHabit: (String, String) -> Unit,
+    onUpdateMarketRules: (Int, Int, Int) -> Unit
 ) {
+    val accent = LocalSystemAccent.current
     val log = state.todayLog
     val isSubmitted = log.isSubmitted
+    val coreExercises = state.todayExercises.filter { !it.isExtra }
+    val completedCoreCount = coreExercises.count { it.isCompleted }
+    val requiredCore = RpgCalculations.requiredCoreWorkouts(coreExercises.size, log.workoutReducedBy)
+    var selectedTab by remember { mutableStateOf(DailyMissionTab.WORKOUT) }
+
     val waterProgressRaw = (log.waterIntakeMl.toFloat() / log.waterTargetMl.coerceAtLeast(1).toFloat())
         .coerceIn(0f, 1f)
     val animatedWater by animateFloatAsState(
@@ -118,7 +138,7 @@ fun DailyMissionScreen(
             // Daily Header Banner
             HoloPanel(
                 modifier = Modifier.fillMaxWidth(),
-                borderColor = if (isSubmitted) EmeraldSuccess else HoloBorder,
+                borderColor = if (isSubmitted) EmeraldSuccess else accent.copy(alpha = 0.65f),
                 contentPadding = PaddingValues(14.dp)
             ) {
                 Row(
@@ -130,7 +150,7 @@ fun DailyMissionScreen(
                         Text(
                             text = "QUEST DATE: ${DateUtils.formatDisplayDate(state.todayDateKey)}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = SystemCyan
+                            color = accent
                         )
                         Text(
                             text = if (isSubmitted) "Daily Report Submitted" else "Goal: Strength & Consistency",
@@ -179,36 +199,142 @@ fun DailyMissionScreen(
                         )
                     }
                 }
-            }
 
-            // 1. Workout Exercises
-            SectionTitle(
-                icon = Icons.Rounded.FitnessCenter,
-                title = "PHYSICAL TRAINING",
-                subtitle = "${state.todayExercises.count { it.isCompleted }} / ${state.todayExercises.size} Completed"
-            )
+                if (log.workoutReducedBy > 0) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Rounded.TrendingDown,
+                            contentDescription = "Workout Reduction Active",
+                            tint = ElectricBlue,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Workout Reduction Pass Active — Core requirement revised to $requiredCore / ${coreExercises.size} exercises.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ElectricBlue
+                        )
+                    }
+                }
 
-            HoloPanel(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(12.dp)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    state.todayExercises.forEach { exercise ->
-                        ExerciseCheckRow(
-                            exercise = exercise,
-                            enabled = !isSubmitted,
-                            onToggle = { onToggleExercise(exercise.id) }
+                if (log.isWorkoutProtected) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Rounded.Shield,
+                            contentDescription = "Workout Protection Active",
+                            tint = accent,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Workout Protection Active — Shielded from workout-incomplete penalties today.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = accent
                         )
                     }
                 }
             }
 
-            // 2. Water Tracking
-            SectionTitle(
-                icon = Icons.Rounded.WaterDrop,
-                title = "HYDRATION TRACKER",
-                subtitle = "${String.format("%.2f", log.waterIntakeMl / 1000f)} L / ${String.format("%.2f", log.waterTargetMl / 1000f)} L"
-            )
+            // Top Tabs: Workout | Hydration | Habits
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                DailyMissionTab.entries.forEach { tab ->
+                    val isActive = selectedTab == tab
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (isActive) accent.copy(alpha = 0.2f) else PanelNavyElevated)
+                            .border(1.2.dp, if (isActive) accent else HoloBorderDim, RoundedCornerShape(10.dp))
+                            .clickable { selectedTab = tab }
+                            .testTag("daily_tab_${tab.name}"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = tab.label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (isActive) accent else TextSecondary
+                        )
+                    }
+                }
+            }
+
+            when (selectedTab) {
+                DailyMissionTab.WORKOUT -> {
+                    // 1. Workout Exercises
+                    val trainingSubtitle = if (log.workoutReducedBy > 0) {
+                        "$completedCoreCount / $requiredCore Core Target (${state.todayExercises.count { it.isCompleted }}/${state.todayExercises.size} Total)"
+                    } else {
+                        "${state.todayExercises.count { it.isCompleted }} / ${state.todayExercises.size} Completed"
+                    }
+
+                    SectionTitle(
+                        icon = Icons.Rounded.FitnessCenter,
+                        title = "PHYSICAL TRAINING",
+                        subtitle = trainingSubtitle,
+                        accent = accent
+                    )
+
+                    OutlinedButton(
+                        onClick = onOpenCustomizeWorkout,
+                        border = BorderStroke(1.dp, accent),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                            .testTag("customize_workout_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Tune,
+                            contentDescription = "Customize workout",
+                            tint = accent,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "CUSTOMIZE WORKOUT",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = accent
+                        )
+                    }
+
+                    if (state.customWorkouts.any { it.applyFromDate.isNotBlank() }) {
+                        Text(
+                            text = "Custom workout change scheduled for tomorrow.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = GoldCoin
+                        )
+                    }
+
+                    HoloPanel(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentPadding = PaddingValues(12.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            state.todayExercises.forEach { exercise ->
+                                ExerciseCheckRow(
+                                    exercise = exercise,
+                                    enabled = !isSubmitted,
+                                    accent = accent,
+                                    onToggle = { onToggleExercise(exercise.id) }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                DailyMissionTab.HYDRATION -> {
+                    // 2. Water Tracking
+                    SectionTitle(
+                        icon = Icons.Rounded.WaterDrop,
+                        title = "HYDRATION TRACKER",
+                        subtitle = "${String.format("%.2f", log.waterIntakeMl / 1000f)} L / ${String.format("%.2f", log.waterTargetMl / 1000f)} L",
+                        accent = accent
+                    )
 
             HoloPanel(
                 modifier = Modifier.fillMaxWidth(),
@@ -229,21 +355,20 @@ fun DailyMissionScreen(
                         Text(
                             text = "${log.waterIntakeMl} ml / ${log.waterTargetMl} ml",
                             style = MaterialTheme.typography.titleLarge,
-                            color = SystemCyan
+                            color = accent
                         )
                     }
-                    // Safe target adjuster
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(
                             onClick = { onAdjustWaterTarget(-250) },
                             enabled = !isSubmitted && log.waterTargetMl > RpgCalculations.MIN_WATER_TARGET_ML,
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(48.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(PanelNavyElevated)
                                 .testTag("decrease_water_target")
                         ) {
-                            Icon(Icons.Rounded.Remove, contentDescription = "Decrease water target", tint = SystemCyan)
+                            Icon(Icons.Rounded.Remove, contentDescription = "Decrease water target", tint = accent)
                         }
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
@@ -256,12 +381,12 @@ fun DailyMissionScreen(
                             onClick = { onAdjustWaterTarget(250) },
                             enabled = !isSubmitted && log.waterTargetMl < RpgCalculations.MAX_WATER_TARGET_ML,
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(48.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(PanelNavyElevated)
                                 .testTag("increase_water_target")
                         ) {
-                            Icon(Icons.Rounded.Add, contentDescription = "Increase water target", tint = SystemCyan)
+                            Icon(Icons.Rounded.Add, contentDescription = "Increase water target", tint = accent)
                         }
                     }
                 }
@@ -270,7 +395,7 @@ fun DailyMissionScreen(
 
                 LinearProgressIndicator(
                     progress = { animatedWater },
-                    color = if (log.waterIntakeMl >= log.waterTargetMl) EmeraldSuccess else SystemCyan,
+                    color = if (log.waterIntakeMl >= log.waterTargetMl) EmeraldSuccess else accent,
                     trackColor = PanelNavyElevated,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -299,6 +424,7 @@ fun DailyMissionScreen(
                         text = "+250 ml",
                         onClick = { onAdjustWater(250) },
                         enabled = !isSubmitted,
+                        accentColor = accent,
                         modifier = Modifier.weight(1f),
                         testTag = "water_plus_250"
                     )
@@ -306,91 +432,32 @@ fun DailyMissionScreen(
                         text = "+500 ml",
                         onClick = { onAdjustWater(500) },
                         enabled = !isSubmitted,
+                        accentColor = accent,
                         modifier = Modifier.weight(1f),
                         testTag = "water_plus_500"
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Sip comfortably throughout the day. Adjust your target (1.5 L – 4.5 L) to match your personal needs.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
-                )
-            }
-
-            // 3. Habit Tracking
-            SectionTitle(
-                icon = Icons.Rounded.Psychology,
-                title = "DAILY HABIT CHECK",
-                subtitle = if (log.habitStatus == "UNRECORDED") "Pending" else log.habitStatus
-            )
-
-            HoloPanel(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(16.dp)
-            ) {
-                Text(
-                    text = "How did your day and personal habits go?",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    HabitOptionChip(
-                        label = "GOOD",
-                        selected = log.habitStatus == "GOOD",
-                        accent = EmeraldSuccess,
-                        enabled = !isSubmitted,
-                        onClick = { onUpdateHabit("GOOD", log.habitNote) },
-                        modifier = Modifier.weight(1f),
-                        testTag = "habit_good_chip"
-                    )
-                    HabitOptionChip(
-                        label = "MIXED",
-                        selected = log.habitStatus == "MIXED",
-                        accent = WarningAmber,
-                        enabled = !isSubmitted,
-                        onClick = { onUpdateHabit("MIXED", log.habitNote) },
-                        modifier = Modifier.weight(1f),
-                        testTag = "habit_mixed_chip"
-                    )
-                    HabitOptionChip(
-                        label = "MISSED",
-                        selected = log.habitStatus == "MISSED",
-                        accent = PenaltyCrimson,
-                        enabled = !isSubmitted,
-                        onClick = { onUpdateHabit("MISSED", log.habitNote) },
-                        modifier = Modifier.weight(1f),
-                        testTag = "habit_missed_chip"
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Sip comfortably throughout the day. Adjust your target (1.5 L – 4.5 L) to match your personal needs.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
                     )
                 }
+                }
 
-                Spacer(modifier = Modifier.height(12.dp))
-
-                OutlinedTextField(
-                    value = log.habitNote,
-                    onValueChange = { if (!isSubmitted) onUpdateHabit(log.habitStatus, it.take(140)) },
-                    enabled = !isSubmitted,
-                    label = { Text("Optional reflection note") },
-                    placeholder = { Text("E.g., Slept well, focused work session, low sugar") },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = SystemCyan,
-                        unfocusedBorderColor = HoloBorderDim,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary,
-                        disabledTextColor = TextSecondary,
-                        focusedLabelColor = SystemCyan,
-                        unfocusedLabelColor = TextSecondary
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("habit_note_input")
-                )
+                DailyMissionTab.HABITS -> {
+                    DailyMissionHabitsTab(
+                        state = state,
+                        onUpdateHabit = onUpdateHabit,
+                        onSaveHabit = onSaveHabit,
+                        onArchiveHabit = onArchiveHabit,
+                        onCompleteGoodHabit = onCompleteGoodHabit,
+                        onRecordBadHabit = onRecordBadHabit,
+                        onUpdateMarketRules = onUpdateMarketRules
+                    )
+                }
             }
 
             // 4. Submit Button
@@ -426,7 +493,7 @@ fun DailyMissionScreen(
                 HoloPrimaryButton(
                     text = "SUBMIT DAILY MISSION",
                     onClick = onRequestSubmit,
-                    accentColor = SystemCyan,
+                    accentColor = accent,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp),
@@ -443,7 +510,8 @@ fun DailyMissionScreen(
 private fun SectionTitle(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
-    subtitle: String
+    subtitle: String,
+    accent: Color
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -451,9 +519,9 @@ private fun SectionTitle(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = null, tint = SystemCyan, modifier = Modifier.size(18.dp))
+            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text(text = title, style = MaterialTheme.typography.labelLarge, color = SystemCyan)
+            Text(text = title, style = MaterialTheme.typography.labelLarge, color = accent)
         }
         Text(text = subtitle, style = MaterialTheme.typography.labelMedium, color = TextSecondary)
     }
@@ -463,6 +531,7 @@ private fun SectionTitle(
 private fun ExerciseCheckRow(
     exercise: DailyExerciseEntity,
     enabled: Boolean,
+    accent: Color,
     onToggle: () -> Unit
 ) {
     val border = if (exercise.isCompleted) EmeraldSuccess.copy(alpha = 0.7f) else HoloBorderDim
@@ -515,8 +584,8 @@ private fun ExerciseCheckRow(
             onCheckedChange = { if (enabled) onToggle() },
             enabled = enabled,
             colors = CheckboxDefaults.colors(
-                checkedColor = SystemCyan,
-                uncheckedColor = SystemCyan.copy(alpha = 0.7f),
+                checkedColor = accent,
+                uncheckedColor = accent.copy(alpha = 0.7f),
                 checkmarkColor = ObsidianVoid
             ),
             modifier = Modifier.testTag("exercise_checkbox_${exercise.exerciseKey}")
@@ -524,31 +593,3 @@ private fun ExerciseCheckRow(
     }
 }
 
-@Composable
-private fun HabitOptionChip(
-    label: String,
-    selected: Boolean,
-    accent: Color,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    testTag: String
-) {
-    Box(
-        modifier = modifier
-            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (selected) accent.copy(alpha = 0.2f) else PanelNavyElevated)
-            .border(1.2.dp, if (selected) accent else HoloBorderDim, RoundedCornerShape(10.dp))
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(vertical = 10.dp)
-            .testTag(testTag),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (selected) accent else TextSecondary
-        )
-    }
-}

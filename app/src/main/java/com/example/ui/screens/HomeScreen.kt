@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,12 +28,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Backpack
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.AccessibilityNew
+import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Backpack
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.VolumeOff
@@ -60,25 +61,26 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.ActiveMissionEntity
+import com.example.domain.RpgCalculations
 import com.example.ui.HunterSystemUiState
 import com.example.ui.components.CoinBadge
 import com.example.ui.components.HoloPanel
 import com.example.ui.components.HoloPrimaryButton
+import com.example.ui.components.LootChestArt
+import com.example.ui.components.MobileTimeTimerBanner
+import com.example.ui.components.RankBadge
 import com.example.ui.components.RestTimerBanner
+import com.example.ui.components.rankColor
 import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.EmeraldSuccess
 import com.example.ui.theme.GoldCoin
-import com.example.ui.theme.HoloBorder
 import com.example.ui.theme.HoloBorderDim
-import com.example.ui.theme.HoloDangerBorder
-import com.example.ui.theme.HoloGoldBorder
 import com.example.ui.theme.IceHolo
+import com.example.ui.theme.LocalSystemAccent
 import com.example.ui.theme.MonarchViolet
-import com.example.ui.theme.ObsidianVoid
-import com.example.ui.theme.PanelNavy
 import com.example.ui.theme.PanelNavyElevated
 import com.example.ui.theme.PenaltyCrimson
-import com.example.ui.theme.SystemCyan
+import com.example.ui.theme.RoyalPurple
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
@@ -88,16 +90,21 @@ fun HomeScreen(
     state: HunterSystemUiState,
     onOpenShop: () -> Unit,
     onOpenInventory: () -> Unit,
+    onOpenDailyLogin: () -> Unit,
+    onOpenRankStatus: () -> Unit,
     onOpenDailyMission: () -> Unit,
     onOpenPenalty: () -> Unit,
     onOpenRewardsAndLevel: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenBodyProgress: () -> Unit,
     onTriggerRandomMission: () -> Unit,
     onCompleteActiveMission: (String) -> Unit,
     onStopRestTimer: () -> Unit,
+    onStopMobileTimer: () -> Unit,
     onToggleSound: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
+    val accent = LocalSystemAccent.current
     val expFractionRaw = (state.profile.currentExp.toFloat() / state.expRequiredForNextLevel.coerceAtLeast(1).toFloat())
         .coerceIn(0f, 1f)
     val animatedExpProgress by animateFloatAsState(
@@ -106,9 +113,12 @@ fun HomeScreen(
         label = "exp_bar"
     )
 
+    val coreTotal = state.todayExercises.count { !it.isExtra }.coerceAtLeast(5)
+    val requiredCore = RpgCalculations.requiredCoreWorkouts(coreTotal, state.todayLog.workoutReducedBy)
     val completedWorkouts = state.todayExercises.count { it.isCompleted }
     val totalWorkouts = state.todayExercises.size.coerceAtLeast(5)
     val pendingRandoms = state.activeMissions.filter { !it.isCompleted }
+    val rankColor = rankColor(state.currentRankSpec.code)
 
     BoxWithConstraints(
         modifier = Modifier
@@ -154,7 +164,7 @@ fun HomeScreen(
                         Icon(
                             imageVector = if (state.profile.soundEnabled) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
                             contentDescription = "Toggle sound",
-                            tint = if (state.profile.soundEnabled) SystemCyan else TextMuted
+                            tint = if (state.profile.soundEnabled) accent else TextMuted
                         )
                     }
                     IconButton(
@@ -169,7 +179,7 @@ fun HomeScreen(
                         Icon(
                             imageVector = Icons.Rounded.Settings,
                             contentDescription = "Player settings",
-                            tint = SystemCyan
+                            tint = accent
                         )
                     }
                 }
@@ -177,17 +187,18 @@ fun HomeScreen(
                 TopNavChipButton(
                     label = "INVENTORY",
                     icon = Icons.Rounded.Backpack,
-                    accent = SystemCyan,
+                    accent = accent,
                     onClick = onOpenInventory,
                     testTag = "home_inventory_button"
                 )
             }
 
-            // Player Status Holographic Panel
+            // Clickable Player Status Holographic Panel -> Opens Hunter Rank Status
             HoloPanel(
                 modifier = Modifier.fillMaxWidth(),
-                borderColor = HoloBorder,
+                borderColor = accent.copy(alpha = 0.65f),
                 animateBorder = true,
+                onClick = onOpenRankStatus,
                 contentPadding = PaddingValues(0.dp),
                 testTag = "player_status_panel"
             ) {
@@ -222,29 +233,38 @@ fun HomeScreen(
                                 contentDescription = "Hunter crest avatar",
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
-                                    .size(64.dp)
+                                    .size(62.dp)
                                     .clip(CircleShape)
-                                    .border(2.dp, SystemCyan, CircleShape)
+                                    .border(2.dp, accent, CircleShape)
                             )
-                            Spacer(modifier = Modifier.width(14.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "[PLAYER STATUS]",
+                                    text = "[PLAYER STATUS • TAP FOR RANK]",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = SystemCyan
+                                    color = accent
                                 )
                                 Text(
-                                    text = state.profile.playerName,
-                                    style = MaterialTheme.typography.headlineLarge,
+                                    text = state.displayFullName,
+                                    style = MaterialTheme.typography.headlineMedium,
                                     color = TextPrimary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                Text(
-                                    text = state.hunterRank,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MonarchViolet
-                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    RankBadge(rankCode = state.currentRankSpec.code, size = 24.dp)
+                                    Text(
+                                        text = "${state.currentRankSpec.code}-RANK • ${state.currentRankSpec.title}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = rankColor,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
@@ -256,7 +276,7 @@ fun HomeScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -270,13 +290,13 @@ fun HomeScreen(
                             Text(
                                 text = "${state.profile.currentExp} / ${state.expRequiredForNextLevel} EXP",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = SystemCyan
+                                color = accent
                             )
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         LinearProgressIndicator(
                             progress = { animatedExpProgress },
-                            color = SystemCyan,
+                            color = accent,
                             trackColor = PanelNavyElevated,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -286,24 +306,51 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Need ${ (state.expRequiredForNextLevel - state.profile.currentExp).coerceAtLeast(0) } EXP to Level ${state.profile.level + 1}",
+                                text = "Need ${(state.expRequiredForNextLevel - state.profile.currentExp).coerceAtLeast(0)} EXP to Lv.${state.profile.level + 1}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary
                             )
-                            if (state.todayLog.isRecoveryDay) {
+                            val activeTag = when {
+                                state.todayLog.isRecoveryDay -> "RECOVERY DAY" to EmeraldSuccess
+                                state.todayLog.isPenaltyProtected -> "SHIELD ACTIVE" to GoldCoin
+                                state.todayLog.isWorkoutProtected -> "WORKOUT PROTECTED" to accent
+                                state.todayLog.workoutReducedBy > 0 -> "TARGET $requiredCore/$coreTotal" to ElectricBlue
+                                else -> null
+                            }
+                            activeTag?.let { (label, tagColor) ->
                                 Text(
-                                    text = "RECOVERY DAY",
+                                    text = label,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = EmeraldSuccess
+                                    color = tagColor
                                 )
-                            } else if (state.todayLog.isPenaltyProtected) {
+                            }
+                        }
+
+                        if (state.profile.mobileTimeBalanceMinutes > 0) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(RoyalPurple.copy(alpha = 0.16f))
+                                    .border(1.dp, RoyalPurple.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.PhoneAndroid,
+                                    contentDescription = "Mobile Time balance",
+                                    tint = RoyalPurple,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "SHIELD ACTIVE",
+                                    text = "Mobile Time Available: ${state.profile.mobileTimeBalanceMinutes} min",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = GoldCoin
+                                    color = RoyalPurple
                                 )
                             }
                         }
@@ -311,18 +358,97 @@ fun HomeScreen(
                 }
             }
 
-            // Active Rest Timer if purchased
+            // Active Rest & Mobile Time Countdown Timers
             RestTimerBanner(
                 remainingSeconds = state.restRemainingSeconds,
                 restTitle = state.profile.activeRestTitle,
                 onStopEarly = onStopRestTimer
             )
+            MobileTimeTimerBanner(
+                remainingSeconds = state.mobileTimeRemainingSeconds,
+                onStopEarly = onStopMobileTimer
+            )
+
+            // V2.0 Daily Login Rewards Banner
+            val dayIdx = state.profile.loginCycleDayIndex.coerceIn(1, 7)
+            HoloPanel(
+                modifier = Modifier.fillMaxWidth(),
+                borderColor = if (state.canClaimDailyLoginToday) GoldCoin else HoloBorderDim,
+                animateBorder = state.canClaimDailyLoginToday,
+                onClick = onOpenDailyLogin,
+                contentPadding = PaddingValues(14.dp),
+                testTag = "nav_daily_login_card"
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        if (dayIdx >= 6) {
+                            LootChestArt(isGold = dayIdx == 7, size = 40.dp)
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(GoldCoin.copy(alpha = 0.14f))
+                                    .border(1.dp, GoldCoin.copy(alpha = 0.6f), RoundedCornerShape(10.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CalendarToday,
+                                    contentDescription = "Daily Login Rewards",
+                                    tint = GoldCoin,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column {
+                            Text(
+                                text = "DAILY LOGIN REWARDS",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = TextPrimary
+                            )
+                            Text(
+                                text = if (state.canClaimDailyLoginToday) {
+                                    "Day $dayIdx of 7 ready to claim!"
+                                } else {
+                                    "Collected today • Next up: Day $dayIdx"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (state.canClaimDailyLoginToday) GoldCoin else TextSecondary
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = if (state.canClaimDailyLoginToday) "CLAIM REWARD" else "CALENDAR",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (state.canClaimDailyLoginToday) GoldCoin else accent,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background((if (state.canClaimDailyLoginToday) GoldCoin else accent).copy(alpha = 0.16f))
+                            .border(
+                                1.dp,
+                                (if (state.canClaimDailyLoginToday) GoldCoin else accent).copy(alpha = 0.7f),
+                                RoundedCornerShape(8.dp)
+                            )
+                            .padding(horizontal = 10.dp, vertical = 7.dp)
+                    )
+                }
+            }
 
             // Four Main Navigation Options
             Text(
                 text = "SYSTEM MODULES",
                 style = MaterialTheme.typography.labelLarge,
-                color = SystemCyan
+                color = accent
             )
 
             val dailySubtitle = if (state.todayLog.isSubmitted) {
@@ -336,12 +462,18 @@ fun HomeScreen(
                 "All Clear"
             }
 
+            val bodyProgressSubtitle = if (state.unclaimedBodyMilestonesCount > 0) {
+                "${state.overallHunterPoints} Pts • ${state.unclaimedBodyMilestonesCount} Claim!"
+            } else {
+                "${state.overallHunterPoints} Pts • 8 Regions"
+            }
+
             val navCards = listOf(
                 HomeNavOption(
                     title = "Daily Mission",
                     subtitle = dailySubtitle,
                     icon = Icons.Rounded.FitnessCenter,
-                    accent = SystemCyan,
+                    accent = accent,
                     testTag = "nav_daily_mission_card",
                     onClick = onOpenDailyMission
                 ),
@@ -368,16 +500,33 @@ fun HomeScreen(
                     accent = ElectricBlue,
                     testTag = "nav_history_card",
                     onClick = onOpenHistory
+                ),
+                HomeNavOption(
+                    title = "Body Progress",
+                    subtitle = bodyProgressSubtitle,
+                    icon = Icons.Rounded.AccessibilityNew,
+                    accent = if (state.unclaimedBodyMilestonesCount > 0) GoldCoin else MonarchViolet,
+                    testTag = "nav_body_progress_card",
+                    onClick = onOpenBodyProgress
                 )
             )
 
             if (isWide) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    navCards.forEach { card ->
-                        HomeModuleCard(option = card, modifier = Modifier.weight(1f))
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        HomeModuleCard(option = navCards[0], modifier = Modifier.weight(1f))
+                        HomeModuleCard(option = navCards[1], modifier = Modifier.weight(1f))
+                        HomeModuleCard(option = navCards[2], modifier = Modifier.weight(1f))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        HomeModuleCard(option = navCards[3], modifier = Modifier.weight(1f))
+                        HomeModuleCard(option = navCards[4], modifier = Modifier.weight(1f))
                     }
                 }
             } else {
@@ -396,6 +545,14 @@ fun HomeScreen(
                         HomeModuleCard(option = navCards[2], modifier = Modifier.weight(1f))
                         HomeModuleCard(option = navCards[3], modifier = Modifier.weight(1f))
                     }
+                    HomeModuleWideCard(
+                        option = navCards[4],
+                        badgeText = if (state.unclaimedBodyMilestonesCount > 0) {
+                            "${state.unclaimedBodyMilestonesCount} REWARD"
+                        } else {
+                            "30D MAP"
+                        }
+                    )
                 }
             }
 
@@ -419,7 +576,7 @@ fun HomeScreen(
             // Random Mission Button near the bottom
             HoloPanel(
                 modifier = Modifier.fillMaxWidth(),
-                borderColor = SystemCyan,
+                borderColor = accent,
                 animateBorder = true,
                 contentPadding = PaddingValues(14.dp)
             ) {
@@ -432,7 +589,7 @@ fun HomeScreen(
                         Text(
                             text = "BONUS QUEST GENERATOR",
                             style = MaterialTheme.typography.labelSmall,
-                            color = SystemCyan
+                            color = accent
                         )
                         Text(
                             text = "Need quick SL Coins?",
@@ -444,7 +601,7 @@ fun HomeScreen(
                     HoloPrimaryButton(
                         text = "RANDOM MISSION",
                         onClick = onTriggerRandomMission,
-                        accentColor = SystemCyan,
+                        accentColor = accent,
                         testTag = "random_mission_button"
                     )
                 }
@@ -541,6 +698,79 @@ private fun HomeModuleCard(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+    }
+}
+
+@Composable
+private fun HomeModuleWideCard(
+    option: HomeNavOption,
+    badgeText: String,
+    modifier: Modifier = Modifier
+) {
+    HoloPanel(
+        modifier = modifier
+            .fillMaxWidth()
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+        borderColor = option.accent.copy(alpha = 0.78f),
+        onClick = option.onClick,
+        testTag = option.testTag,
+        contentPadding = PaddingValues(14.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(option.accent.copy(alpha = 0.14f))
+                        .border(1.dp, option.accent.copy(alpha = 0.65f), RoundedCornerShape(10.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = option.icon,
+                        contentDescription = option.title,
+                        tint = option.accent,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = option.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = TextPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = option.subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = option.accent,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = badgeText,
+                style = MaterialTheme.typography.labelSmall,
+                color = option.accent,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(option.accent.copy(alpha = 0.15f))
+                    .border(1.dp, option.accent.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            )
+        }
     }
 }
 

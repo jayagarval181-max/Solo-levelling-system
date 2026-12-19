@@ -38,15 +38,16 @@ import androidx.compose.ui.unit.dp
 import com.example.data.local.RewardHistoryEntity
 import com.example.ui.HunterSystemUiState
 import com.example.ui.components.HoloPanel
+import com.example.ui.components.RankBadge
 import com.example.ui.components.SystemHeaderBar
+import com.example.ui.components.rankColor
 import com.example.ui.components.rarityColor
 import com.example.ui.theme.GoldCoin
-import com.example.ui.theme.HoloBorder
 import com.example.ui.theme.HoloBorderDim
 import com.example.ui.theme.IceHolo
+import com.example.ui.theme.LocalSystemAccent
 import com.example.ui.theme.MonarchViolet
 import com.example.ui.theme.PanelNavyElevated
-import com.example.ui.theme.SystemCyan
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.util.DateUtils
@@ -57,6 +58,7 @@ fun RewardsAndLevelScreen(
     onBack: () -> Unit,
     onToggleSound: () -> Unit
 ) {
+    val accent = LocalSystemAccent.current
     val expFractionRaw = (state.profile.currentExp.toFloat() / state.expRequiredForNextLevel.coerceAtLeast(1).toFloat())
         .coerceIn(0f, 1f)
     val animatedExp by animateFloatAsState(
@@ -66,6 +68,7 @@ fun RewardsAndLevelScreen(
     )
     val expRemaining = (state.expRequiredForNextLevel - state.profile.currentExp).coerceAtLeast(0)
     val equippedItems = state.inventory.filter { it.isEquipped }
+    val currentRankColor = rankColor(state.currentRankSpec.code)
 
     Column(
         modifier = Modifier
@@ -91,7 +94,7 @@ fun RewardsAndLevelScreen(
             item {
                 HoloPanel(
                     modifier = Modifier.fillMaxWidth(),
-                    borderColor = HoloBorder,
+                    borderColor = accent.copy(alpha = 0.65f),
                     animateBorder = true,
                     contentPadding = PaddingValues(18.dp)
                 ) {
@@ -104,11 +107,11 @@ fun RewardsAndLevelScreen(
                                 .size(72.dp)
                                 .clip(CircleShape)
                                 .background(PanelNavyElevated)
-                                .border(2.dp, SystemCyan, CircleShape),
+                                .border(2.dp, accent, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("LV", style = MaterialTheme.typography.labelSmall, color = SystemCyan)
+                                Text("LV", style = MaterialTheme.typography.labelSmall, color = accent)
                                 Text(
                                     "${state.profile.level}",
                                     style = MaterialTheme.typography.headlineLarge,
@@ -120,18 +123,24 @@ fun RewardsAndLevelScreen(
                         Spacer(modifier = Modifier.width(16.dp))
 
                         Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                RankBadge(rankCode = state.currentRankSpec.code, size = 24.dp)
+                                Text(
+                                    text = "${state.currentRankSpec.code}-RANK • ${state.currentRankSpec.title}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = currentRankColor
+                                )
+                            }
                             Text(
-                                text = state.hunterRank,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MonarchViolet
-                            )
-                            Text(
-                                text = state.profile.playerName,
+                                text = state.displayFullName,
                                 style = MaterialTheme.typography.headlineMedium,
                                 color = TextPrimary
                             )
                             Text(
-                                text = "${state.profile.slCoins} Total SL Coins",
+                                text = "${state.profile.slCoins} Total SL Coins • ${state.profile.totalExpEarned} Total EXP",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = GoldCoin
                             )
@@ -147,7 +156,7 @@ fun RewardsAndLevelScreen(
                         Text(
                             text = "CURRENT EXP: ${state.profile.currentExp}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = SystemCyan
+                            color = accent
                         )
                         Text(
                             text = "NEXT LEVEL: ${state.expRequiredForNextLevel}",
@@ -160,7 +169,7 @@ fun RewardsAndLevelScreen(
 
                     LinearProgressIndicator(
                         progress = { animatedExp },
-                        color = SystemCyan,
+                        color = accent,
                         trackColor = PanelNavyElevated,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -242,7 +251,7 @@ fun RewardsAndLevelScreen(
                             Icon(
                                 imageVector = Icons.Rounded.AutoAwesome,
                                 contentDescription = null,
-                                tint = SystemCyan,
+                                tint = accent,
                                 modifier = Modifier.size(24.dp)
                             )
                             Spacer(modifier = Modifier.width(12.dp))
@@ -275,6 +284,7 @@ fun RewardsAndLevelScreen(
 @Composable
 private fun RewardHistoryCard(reward: RewardHistoryEntity) {
     val accent = rarityColor(reward.rarity)
+    val themeAccent = LocalSystemAccent.current
     HoloPanel(
         modifier = Modifier.fillMaxWidth(),
         borderColor = accent.copy(alpha = 0.7f),
@@ -288,7 +298,7 @@ private fun RewardHistoryCard(reward: RewardHistoryEntity) {
             Text(
                 text = "LEVEL ${reward.levelReached} UNLOCK",
                 style = MaterialTheme.typography.labelSmall,
-                color = SystemCyan
+                color = themeAccent
             )
             Text(
                 text = reward.rarity,
